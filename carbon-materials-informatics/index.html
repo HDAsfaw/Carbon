@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carbon Materials Informatics Platform — Architectural Blueprint</title>
+  <meta
+    name="description"
+    content="End-to-end architectural blueprint for a Carbon Materials Informatics Platform spanning synthesis, characterization, multiscale structure, electrochemistry, tiered MLIP digital twins, and closed-loop discovery."
+  />
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn menu-btn" id="menuToggle" type="button" aria-label="Toggle navigation">☰ <span class="btn-label">Contents</span></button>
+      <a class="brand" href="#top">
+        <img src="assets/images/favicon.svg" alt="C6 logo" />
+        <span>Carbon Materials Informatics Blueprint</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <a class="icon-btn" href="data/benchmarks.json" download="carbon-benchmarks.json">⬇ <span class="btn-label">Data JSON</span></a>
+      <a class="icon-btn" href="data/references.bib" download="carbon-informatics-references.bib">⬇ <span class="btn-label">BibTeX</span></a>
+      <button class="icon-btn" id="printBtn" type="button">⎙ <span class="btn-label">Print / PDF</span></button>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch color theme">◐ <span class="btn-label" id="themeLabel">Dark Mode</span></button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="layout" id="top">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <p class="sidebar-title">Table of Contents</p>
+      <input type="search" id="tocSearch" class="toc-search" placeholder="Filter sections..." aria-label="Filter sections" />
+      <ul class="toc-list" id="tocList">
+        <li><a href="#executive-summary" class="active">Executive Summary</a></li>
+        <li><a href="#sec-1">1. Why Disordered Carbons Break Conventional MI</a></li>
+        <li><a href="#sec-2">2. Reference Architecture & Polyglot Data Fabric</a></li>
+        <li class="toc-sub"><a href="#sec-2-data-model">Process-First Model & Ontologies</a></li>
+        <li class="toc-sub"><a href="#sec-2-storage">Polyglot Storage Engine</a></li>
+        <li class="toc-sub"><a href="#sec-2-capture">Capture & Orchestration</a></li>
+        <li><a href="#sec-3">3. Synthesis Informatics & Literature Mining</a></li>
+        <li class="toc-sub"><a href="#sec-3-schema">Canonical Synthesis Schema</a></li>
+        <li class="toc-sub"><a href="#sec-3-llm">LLM/VLM Literature Mining</a></li>
+        <li><a href="#sec-4">4. Characterization & Anti-Pitfall Guards</a></li>
+        <li class="toc-sub"><a href="#sec-4-physisorption">Gas Physisorption & BETSI</a></li>
+        <li class="toc-sub"><a href="#sec-4-saxs">SAXS & Pycnometry</a></li>
+        <li class="toc-sub"><a href="#sec-4-raman">Raman Dispersion & Disorder</a></li>
+        <li class="toc-sub"><a href="#sec-4-xps">XPS Fitting Guardrails</a></li>
+        <li class="toc-sub"><a href="#sec-4-waxs">Turbostratic WAXS & Microscopy</a></li>
+        <li><a href="#sec-5">5. Multiscale Structure, MLIPs & Digital Twins</a></li>
+        <li class="toc-sub"><a href="#sec-5-mlip">Tiered MLIP Selection</a></li>
+        <li class="toc-sub"><a href="#sec-5-workflows">Structure Generators & Descriptors</a></li>
+        <li><a href="#sec-6">6. Electrochemical Informatics & Validation</a></li>
+        <li class="toc-sub"><a href="#sec-6-ingestion">BDF Ingestion, EIS & Continuum</a></li>
+        <li class="toc-sub"><a href="#sec-6-apps">Hard Carbon, Supercaps & M–N–C</a></li>
+        <li><a href="#sec-7">7. Predictive AI, Validation & Autonomous Discovery</a></li>
+        <li class="toc-sub"><a href="#sec-7-surrogates">Surrogates & Multimodal Fusion</a></li>
+        <li class="toc-sub"><a href="#sec-7-cv">Four-Tier Validation Ladder</a></li>
+        <li class="toc-sub"><a href="#sec-7-uq">Conformal UQ & Safety Maps</a></li>
+        <li class="toc-sub"><a href="#sec-7-mfbo">Multi-Fidelity BO & SDLs</a></li>
+        <li><a href="#sec-8">8. Governance, EU Battery Passport & Roadmap</a></li>
+        <li class="toc-sub"><a href="#sec-8-governance">Multi-Tenant IP & Clean Rooms</a></li>
+        <li class="toc-sub"><a href="#sec-8-passport">EU Battery Passport (2027)</a></li>
+        <li class="toc-sub"><a href="#sec-8-roadmap">18-Month Implementation Roadmap</a></li>
+        <li><a href="#references">References & Standards (41)</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <!-- HERO -->
+      <div class="hero" id="executive-summary">
+        <div class="hero-badge">Technical Architecture Blueprint · December 2026</div>
+        <h1>Blueprint for a Carbon Materials Informatics Platform Spanning Synthesis, Characterization, Structure, and Electrochemistry</h1>
+        <p class="hero-lead">
+          An open-source-first systems architecture replacing crystal-centric databases with process-defined provenance graphs, automated raw-data physics guardrails, tiered MLIP digital twins, and leakage-free multi-fidelity active learning.
+        </p>
+        <div class="hero-pills">
+          <span class="pill">GEMD Template–Spec–Run</span>
+          <span class="pill">EMMO / CHAMEO / BattINFO</span>
+          <span class="pill">datalab + NOMAD 2.0 Oasis</span>
+          <span class="pill">BDF Parquet + NeXus + Zarr v3</span>
+          <span class="pill">NEP / ACE / MACE-MH-1</span>
+          <span class="pill">MatFold + MAPIE + BayBE + FINALES</span>
+          <span class="pill">Regulation (EU) 2023/1542 Ready</span>
+        </div>
+      </div>
+
+      <!-- EXECUTIVE SUMMARY -->
+      <section class="report-section">
+        <p>
+          Building a production-grade carbon materials informatics platform requires replacing the crystal-centric data model that dominates computational materials science with <strong>process-defined provenance graphs</strong>, <strong>raw-data ingestion guarded by automated physics checks</strong>, and <strong>multi-fidelity atomistic–experimental coupling</strong>. Unlike stoichiometric inorganic crystals—where a chemical formula and periodic unit cell uniquely anchor equilibrium properties—functional carbons (hard carbons, activated carbons, biochars, carbide-derived carbons, and M–N–C electrocatalysts) are non-periodic, metastable, multiscale materials whose electrochemical performance is path-dependently governed by precursor macromolecular chemistry, mineral ash impurities, thermal trajectories, and the balance between open, quasi-closed, and fully closed nanoporosity<sup class="cite"><a class="cite-link" href="#ref-4">[4]</a>,<a class="cite-link" href="#ref-16">[16]</a>,<a class="cite-link" href="#ref-22">[22]</a>,<a class="cite-link" href="#ref-32">[32]</a></sup>.
+        </p>
+        <p>
+          The recommended open-source-first reference stack pairs a <strong>GEMD (Graphical Expression of Materials Data)</strong> Template–Spec–Run process graph<sup class="cite"><a class="cite-link" href="#ref-9">[9]</a></sup> with <strong>EMMO / CHAMEO / BattINFO</strong> semantic export<sup class="cite"><a class="cite-link" href="#ref-11">[11]</a>,<a class="cite-link" href="#ref-12">[12]</a></sup>; a polyglot storage layer combining <strong>MongoDB</strong>, a relational <strong>SQL</strong> audit/registry store (such as PostgreSQL), <strong>Neo4j</strong> and <strong>Oxigraph</strong>, <strong>Apache Parquet</strong> adopting the <strong>Battery Data Format (BDF)</strong>, <strong>NeXus/HDF5 (<code>pynxtools</code>)</strong>, <strong>Zarr v3</strong>, and <strong>IUPAC Adsorption Information Files (AIF)</strong><sup class="cite"><a class="cite-link" href="#ref-6">[6]</a>,<a class="cite-link" href="#ref-7">[7]</a>,<a class="cite-link" href="#ref-14">[14]</a>,<a class="cite-link" href="#ref-21">[21]</a>,<a class="cite-link" href="#ref-31">[31]</a></sup>; <strong><code>datalab</code></strong> (paired optionally with <strong>eLabFTW</strong> for RFC 3161 cryptographic timestamping) federated into a <strong>NOMAD 2.0 Oasis</strong> institutional archive<sup class="cite"><a class="cite-link" href="#ref-5">[5]</a>,<a class="cite-link" href="#ref-7">[7]</a>,<a class="cite-link" href="#ref-8">[8]</a></sup>; a tiered <strong>machine-learned interatomic potential (MLIP)</strong> digital-twin engine (<strong>NEP/ACE</strong> for large-scale pure-carbon pyrolysis; <strong>MACE-MH-1-OMAT</strong> or <strong>ORB-v3</strong> for heteroatom systems)<sup class="cite"><a class="cite-link" href="#ref-27">[27]</a>,<a class="cite-link" href="#ref-28">[28]</a></sup>; and a <strong>leakage-free conformal machine learning and multi-fidelity Bayesian optimization</strong> core (<strong>TabPFN/GBDT + MAPIE + BayBE/BoTorch</strong>) connected to robotic and human-in-the-loop labs via <strong>FINALES</strong> and <strong>ARES OS 2.0</strong><sup class="cite"><a class="cite-link" href="#ref-17">[17]</a>,<a class="cite-link" href="#ref-35">[35]</a>,<a class="cite-link" href="#ref-37">[37]</a>,<a class="cite-link" href="#ref-38">[38]</a>,<a class="cite-link" href="#ref-39">[39]</a></sup>.
+        </p>
+
+        <div class="callout callout-warn">
+          <div class="callout-title">Three Systemic Engineering Caveats (Late 2026)</div>
+          <ol>
+            <li><strong>Never train on unverified literature summary tables:</strong> An interlaboratory round-robin across 60 expert laboratories on 18 porous-material isotherms showed manual BET surface area spreads of ≥300 m²/g on every isotherm and over fivefold (1,757–9,341 m²/g) on a high-porosity MOF<sup class="cite"><a class="cite-link" href="#ref-20">[20]</a></sup>; approximately 40% of published papers with fitted XPS narrow scans contain major analytical errors<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a></sup>; nanographitic Raman \(I_D/I_G\) ratios shift by 4.74× between 532 nm and 785 nm excitation under Cançado's fourth-power scaling<sup class="cite"><a class="cite-link" href="#ref-23">[23]</a></sup>; and 14 supercapacitor laboratories analyzing identical symmetric-cell raw files split into bimodal capacitance groups separated by ~4× (3.79×–4.14× across four datasets, reflecting the theoretical 4× gap between single-electrode and full-cell mass normalization)<sup class="cite"><a class="cite-link" href="#ref-33">[33]</a></sup>. The platform must therefore ingest <strong>raw instrument files</strong> and run automated, versioned physics pipelines before any descriptor enters a training table.</li>
+            <li><strong>Eliminate synthesis-group data leakage:</strong> Random cross-validation systematically inflates predictive scores on carbon datasets via precursor-batch, multi-rate, and single-laboratory leakage; every predictive model must pass a mandatory four-tier validation ladder (including Leave-One-Paper-Out and Leave-One-Cluster-Out splits) and attach distribution-free conformal prediction intervals<sup class="cite"><a class="cite-link" href="#ref-36">[36]</a>,<a class="cite-link" href="#ref-37">[37]</a></sup>.</li>
+            <li><strong>Build IP governance and EU Battery Passport compliance into Day-1 schemas:</strong> Commercial carbon synthesis recipes are high-value trade secrets—and <strong>Regulation (EU) 2023/1542</strong> mandates QR-linked digital Battery Passports beginning <strong>February 18, 2027</strong>, alongside staged primary-data carbon-footprint declarations and natural-graphite supply-chain due diligence<sup class="cite"><a class="cite-link" href="#ref-41">[41]</a></sup>—so hybrid RBAC/ABAC access control, audit logging, and process-energy tracking must be built into the foundational schema rather than retrofitted.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section class="report-section" id="sec-1">
+        <h2>1. Why Disordered Carbons Break Conventional Materials Informatics</h2>
+        <p>
+          Mainstream materials informatics platforms achieved scale by exploiting periodic crystal symmetry. As of its October 19, 2026 database release, the Materials Project hosts 271,325 computed materials, 6,847 intercalation electrodes, and 577,813 molecules—recently expanded by 74,052 r²SCAN-computed GNoME crystals (bringing its GNoME total to 117,000)—indexed around a deterministic <code>material_id</code> tied to individual periodic DFT calculation tasks<sup class="cite"><a class="cite-link" href="#ref-1">[1]</a></sup>. Likewise, the federated OPTIMADE API—which served over 22 million crystal entries across 25 databases from 22 registered providers in its April 2024 v1.2 benchmark and has since advanced to specification v1.3.0—defines its mandatory <code>structures</code> entry type explicitly around a periodic unit cell and crystallographic symmetry fields<sup class="cite"><a class="cite-link" href="#ref-2">[2]</a></sup>. Even carbon-dedicated computational catalogs such as the Samara Carbon Allotrope Database (SACADA), which systematically classifies over 500 three-periodic crystalline carbon nets (at least 522 documented in published benchmarks) at the VASP PBEsol level, represent idealized crystalline polymorphs rather than disordered electrode and catalyst carbons<sup class="cite"><a class="cite-link" href="#ref-3">[3]</a></sup>.
+        </p>
+        <p>
+          Technological carbon materials break this periodic abstraction at both the structural and experimental levels. First, carbon identity is <strong>process-defined</strong>: two materials with similarly high elemental carbon content can diverge sharply in skeletal density (1.4–1.8 g/cm³ in hard carbon versus 2.26 g/cm³ in ideal graphite), turbostratic interlayer spacing (from <0.36 nm in ordered graphitic regions to 0.36–0.40 nm or wider in disordered domains), closed-pore volume, and reversible sodium capacity (spanning ~250 to >500 mAh/g, and reaching ≈580 mAh/g in recent experimental advances) purely due to precursor crosslinking, residual mineral ash, and thermal soak history<sup class="cite"><a class="cite-link" href="#ref-16">[16]</a>,<a class="cite-link" href="#ref-22">[22]</a>,<a class="cite-link" href="#ref-29">[29]</a>,<a class="cite-link" href="#ref-32">[32]</a></sup>. Second, functional performance emerges from <strong>multiscale structural coupling</strong> across sub-nanometer bonding and coordination motifs (edge defects, vacancies, sp²/sp³ hybridization, M–N<sub>4</sub> single-atom sites), open and closed micropores (<2 nm, including ultramicropores <0.7 nm), mesopore transport channels (2–50 nm), and macroporous (>50 nm) inter-particle and calendered electrode networks<sup class="cite"><a class="cite-link" href="#ref-21">[21]</a>,<a class="cite-link" href="#ref-22">[22]</a>,<a class="cite-link" href="#ref-32">[32]</a>,<a class="cite-link" href="#ref-34">[34]</a></sup>.
+        </p>
+        <p>
+          These physical realities are compounded by <strong>model-dependent characterization inversions</strong> and <strong>coupled device-testing confounders</strong>. Because disordered carbons lack sharp Bragg peaks and transferable single-state spectroscopic references, derived structural metrics drift whenever inversion kernels or line-shape assumptions change across gas physisorption, SAXS, turbostratic WAXS, Raman, and XPS<sup class="cite"><a class="cite-link" href="#ref-21">[21]</a>,<a class="cite-link" href="#ref-22">[22]</a>,<a class="cite-link" href="#ref-25">[25]</a>,<a class="cite-link" href="#ref-26">[26]</a></sup>. In parallel, measured electrochemical outputs depend as strongly on testing architecture—two- versus three-electrode cells, Na-metal counter-electrode polarization across ester and ether electrolytes, active mass loading, and ohmic iR compensation—as on intrinsic carbon chemistry<sup class="cite"><a class="cite-link" href="#ref-32">[32]</a>,<a class="cite-link" href="#ref-33">[33]</a>,<a class="cite-link" href="#ref-34">[34]</a></sup>. Consequently, no single existing informatics platform covers all four carbon pillars natively.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Platform / Ecosystem</th>
+                <th>Core Primary Key & Scope</th>
+                <th>Raw Experimental Ingestion</th>
+                <th>Process Lineage & Uncertainty</th>
+                <th>Disordered Carbon Suitability</th>
+                <th>Strategic Role in Carbon Platform</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Materials Project</strong> (<code>emmet</code> / MPContribs)<sup class="cite"><a class="cite-link" href="#ref-1">[1]</a></sup></td>
+                <td>Periodic crystal <code>material_id</code>; 271,325 DFT crystals + MPContribs tables (max 160 flattened fields)</td>
+                <td>Limited (MPContribs CSV/JSON tables; new attachments paused during storage migration)</td>
+                <td>Calculation task provenance only; no experimental synthesis DAG</td>
+                <td>Low for amorphous/porous carbons; useful for crystalline reference phases (graphite, SEI salts, catalyst slabs)</td>
+                <td>External reference API via <code>mp-api</code> / OPTIMADE<sup class="cite"><a class="cite-link" href="#ref-1">[1]</a>,<a class="cite-link" href="#ref-2">[2]</a></sup></td>
+              </tr>
+              <tr>
+                <td><strong>NOMAD 2.0 / NOMAD Oasis</strong> (Oct 2026)<sup class="cite"><a class="cite-link" href="#ref-5">[5]</a>,<a class="cite-link" href="#ref-6">[6]</a></sup></td>
+                <td>Formal <code>Metainfo</code> schema + <code>pynxtools</code> NeXus ontologies; simulation + experiment</td>
+                <td>Strong via <code>pynxtools</code> readers (<code>NXxps</code>, <code>NXraman</code>, <code>NXem</code>, <code>NXsas</code>) & ELN imports</td>
+                <td>Schema-based ELN workflows; <code>_errors</code> NeXus fields; NORTH JupyterLab</td>
+                <td>High for institutional FAIR archiving, multi-modal spectra, and DFT/MLIP co-storage</td>
+                <td><strong>Institutional FAIR Archive & Cross-Domain Search Hub</strong></td>
+              </tr>
+              <tr>
+                <td><strong><code>datalab</code></strong> (JOSS 2026)<sup class="cite"><a class="cite-link" href="#ref-7">[7]</a></sup></td>
+                <td>Lightweight Pydantic <code>Item</code> documents in MongoDB + explicit sample/device graph</td>
+                <td>Strong: native Python "data blocks" for raw XRD, NMR, BioLogic/Arbin/Neware/BDF echem, EIS, Raman <code>.wdf</code></td>
+                <td>Tracks synthesis-to-electrode-to-cell lineage; opt-in <code>purl.datalab-org.io</code> federation</td>
+                <td>Very high for daily benchtop experimental carbon & battery labs</td>
+                <td><strong>Primary Lab-Facing Capture & Sample-Graph Layer</strong></td>
+              </tr>
+              <tr>
+                <td><strong>eLabFTW / Chemotion / Kadi4Mat</strong><sup class="cite"><a class="cite-link" href="#ref-8">[8]</a>,<a class="cite-link" href="#ref-12">[12]</a></sup></td>
+                <td>Experiment/sample ELN entries; <code>.eln</code> (RO-Crate) export</td>
+                <td>Generic attachments (eLabFTW); organic spectra (Chemotion); flexible RDM (Kadi4Mat)</td>
+                <td>RFC 3161 timestamping (eLabFTW); audit trails</td>
+                <td>Medium standalone; strong when paired with specialized characterization parsers</td>
+                <td><strong>Optional IP-Timestamped ELN Front-End</strong> exporting <code>.eln</code> to NOMAD<sup class="cite"><a class="cite-link" href="#ref-5">[5]</a>,<a class="cite-link" href="#ref-8">[8]</a></sup></td>
+              </tr>
+              <tr>
+                <td><strong>Citrine GEMD</strong><sup class="cite"><a class="cite-link" href="#ref-9">[9]</a></sup></td>
+                <td>Open-source graph of <code>Material</code>, <code>Process</code>, <code>Measurement</code>, <code>Ingredient</code></td>
+                <td>Format-agnostic JSON graph; requires external parsers</td>
+                <td>Best-in-class <code>Template–Spec–Run</code> hierarchy & opt-out distributional uncertainty</td>
+                <td>Purpose-built for process-driven, non-crystalline industrial materials</td>
+                <td><strong>Core Conceptual & Logical Data Model</strong></td>
+              </tr>
+              <tr>
+                <td><strong>AiiDA / Materials Cloud</strong><sup class="cite"><a class="cite-link" href="#ref-10">[10]</a></sup></td>
+                <td>Immutable computational provenance DAG</td>
+                <td>Extended to hardware via Empa Aurora robotic battery cycler integration</td>
+                <td>Full input–code–output provenance for HPC & robotic runs</td>
+                <td>High for reproducible MLIP, DFT, HRMC, and robotic cycling campaigns</td>
+                <td><strong>HPC & Robotic Simulation Provenance Engine</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section class="report-section" id="sec-2">
+        <h2>2. Reference Architecture, Ontology Stack, and Polyglot Data Fabric</h2>
+        <p>
+          Unifying synthesis recipes, raw multi-modal characterization archives, 3D atomistic digital twins, and electrochemical time-series without introducing vendor lock-in requires five loosely coupled horizontal layers governed by a cross-cutting security, provenance, and regulatory spine.
+        </p>
+
+        <figure class="figure-card" id="fig-1">
+          <div class="figure-topbar">
+            <span class="figure-eyebrow">Figure 1 · Five-Layer System Architecture Illustration</span>
+            <div class="figure-tools">
+              <button class="tool-link" type="button" data-zoom-src="assets/images/fig1-platform-architecture.svg" data-zoom-alt="Five-Layer Architecture for an End-to-End Carbon Materials Informatics Platform">Zoom Fullscreen ⤢</button>
+              <a class="tool-link" href="assets/images/fig1-platform-architecture.svg" download="fig1-platform-architecture.svg">Download SVG ⬇</a>
+            </div>
+          </div>
+          <img class="figure-svg-img" src="assets/images/fig1-platform-architecture.svg" alt="Five-Layer Architecture for an End-to-End Carbon Materials Informatics Platform" />
+          <figcaption class="figure-caption">
+            <strong>Five-Layer Architecture for an End-to-End Carbon Materials Informatics Platform.</strong> Layered blueprint uniting process-centric experimental capture, raw-file automated physics pipelines, multiscale atomistic digital twins, and closed-loop active learning. A vertical governance spine enforces hybrid access control, audit logging, confidential computing, and digital battery passport readiness across every tier.
+          </figcaption>
+        </figure>
+
+        <h3 id="sec-2-data-model">Process-First Data Model and Pragmatic Semantic Interoperability</h3>
+        <p>
+          At the logical core, the platform adopts the open-source <strong>GEMD</strong> object graph—comprising <strong>Materials</strong>, <strong>Processes</strong>, <strong>Measurements</strong>, and <strong>Ingredients</strong>—organized under GEMD's three-state <strong>Template–Spec–Run</strong> hierarchy<sup class="cite"><a class="cite-link" href="#ref-9">[9]</a></sup>. A <code>Template</code> enforces attribute names, units, and physical bounds; a <code>Spec</code> captures experimental intent (a planned pyrolysis schedule or target electrode loading); and a <code>Run</code> logs actual realization (measured kiln temperature telemetry or actual punched electrode mass)<sup class="cite"><a class="cite-link" href="#ref-9">[9]</a></sup>. Because every <code>Material Run</code> has exactly one producing <code>Process Run</code>, and <code>Ingredient</code> objects record input roles (carbon precursor, chemical activator, conductive additive, binder) and mass fractions, backward traversal from any tested cell reconstructs its complete <strong>Material History</strong> DAG<sup class="cite"><a class="cite-link" href="#ref-9">[9]</a></sup>. Deviations between <code>Spec</code> and <code>Run</code> become queryable diagnostic signals rather than invisible variance, while GEMD's opt-out uncertainty value types (<code>Normal</code>, <code>Uniform</code>, <code>Nominal</code>) and mandatory <code>origin</code> tags (<code>Specified</code>, <code>Measured</code>, <code>Computed</code>, <code>Predicted</code>) prevent MLIP simulations or literature extractions from silently mixing with calibrated laboratory measurements<sup class="cite"><a class="cite-link" href="#ref-9">[9]</a></sup>.
+        </p>
+        <p>
+          For FAIR cross-institutional exchange, forcing bench scientists to author raw OWL/RDF triples directly slows adoption. Instead, the platform mirrors <strong>BattINFO's</strong> two-layer semantic contract<sup class="cite"><a class="cite-link" href="#ref-12">[12]</a></sup>:
+        </p>
+        <ol>
+          <li><strong>Write-Time Authoring Surface (Pydantic + JSON Schema):</strong> Every API endpoint, ELN form, and automated instrument parser validates payloads against versioned Pydantic models and JSON Schemas, requiring full EMMO or QUDT measurement-unit IRIs rather than bare unit strings<sup class="cite"><a class="cite-link" href="#ref-7">[7]</a>,<a class="cite-link" href="#ref-12">[12]</a></sup>.</li>
+          <li><strong>Deterministic Semantic Export (JSON-LD / RDF):</strong> Mapping tables deterministically compile validated records into <strong>EMMO</strong> (Elementary Multiperspective Material Ontology, OWL 2 DL<sup class="cite"><a class="cite-link" href="#ref-11">[11]</a></sup>) aligned domain ontologies at archival and API publication boundaries. Specifically, <strong>CHAMEO v1.0.0</strong> (released January 2025 and underlying CEN Workshop Agreement CWA 17815:2025<sup class="cite"><a class="cite-link" href="#ref-11">[11]</a></sup>) models multi-stage characterization workflows (<code>SpecimenPreparation</code>, calibration, measurement, post-processing) linking probes, detectors, raw <code>EncodedData</code>, and model-derived <code>CharacterisationProperty</code> values, while <strong>BattINFO / EMMO <code>domain-battery</code></strong> formalizes the <code>CellSpec → Cell → Test → Dataset</code> provenance chain with <code>@type</code> stacking and persistent opaque <code>w3id.org</code> identifiers<sup class="cite"><a class="cite-link" href="#ref-12">[12]</a></sup>. Where industrial consortia standardize on the German Platform MaterialDigital Core Ontology (<strong>PMDco v3.0</strong>, aligned to BFO ISO/IEC 21838-2:2021 with QUDT, ChEBI, and SHACL validation shapes<sup class="cite"><a class="cite-link" href="#ref-13">[13]</a></sup>), crosswalk mappings connect EMMO <code>Process</code>/<code>Object</code> classes to PMDco equivalents. An April 2025 MaterialDigital comparative evaluation highlights why separating operational queries from semantic export matters: EMMO offers high semantic richness and domain coverage, but its complex structure impacts query efficiency and cross-ontology integration compared with leaner provenance vocabularies such as PROV-O<sup class="cite"><a class="cite-link" href="#ref-13">[13]</a></sup>. Serving live analytics from document, relational, and property-graph engines while generating EMMO/CHAMEO/BattINFO JSON-LD on export delivers full semantic interoperability without hot-path reasoning penalties.</li>
+        </ol>
+
+        <h3 id="sec-2-storage">Polyglot Storage Engine Matched to Data Shape</h3>
+        <p>
+          Forcing volumetric 3D tomograms, multi-million-row cycling logs, nested synthesis histories, and 1D spectra into a single database degrades performance and breaks domain tooling<sup class="cite"><a class="cite-link" href="#ref-14">[14]</a></sup>. Each carbon data modality therefore maps to the storage container matched to its access pattern.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data Class & Carbon Artifacts</th>
+                <th>Primary Format & Storage Engine</th>
+                <th>Access Pattern & Concurrency Strength</th>
+                <th>Key Caveats & Engineering Mitigations</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Sample, Synthesis & Device Metadata</strong></td>
+                <td><strong>MongoDB</strong> (document store)<sup class="cite"><a class="cite-link" href="#ref-1">[1]</a>,<a class="cite-link" href="#ref-7">[7]</a></sup> + relational <strong>SQL</strong> database (e.g., PostgreSQL) for transactional registries and audit logs<sup class="cite"><a class="cite-link" href="#ref-14">[14]</a>,<a class="cite-link" href="#ref-39">[39]</a></sup></td>
+                <td>Schema-flexible Pydantic items (<code>datalab</code> pattern) plus strict ACID compliance logs</td>
+                <td>Enforce Pydantic contracts at write time so MongoDB does not drift into unqueryable ad-hoc keys<sup class="cite"><a class="cite-link" href="#ref-7">[7]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>Provenance, Lineage & Literature Knowledge Graph</strong></td>
+                <td><strong>Neo4j</strong> (labeled property graph + native vector search + MCP) + <strong>Oxigraph</strong> (Rust/RocksDB RDF quad store)<sup class="cite"><a class="cite-link" href="#ref-14">[14]</a></sup></td>
+                <td>Fast multi-hop lineage traversal and Hybrid GraphRAG (Neo4j); OWL/SHACL validation and named-graph federation (Oxigraph)</td>
+                <td>Standard property graphs overwrite properties on update; explicitly model immutable version nodes and timestamps for synthesis or fit revisions<sup class="cite"><a class="cite-link" href="#ref-14">[14]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>Electrochemical Cycling Time-Series & ML Feature Tables</strong></td>
+                <td><strong>Apache Parquet</strong> adopting <strong>Battery Data Format (BDF)</strong> (<code>*.bdf.parquet</code> + <code>.bdf.csv</code>) in object storage<sup class="cite"><a class="cite-link" href="#ref-14">[14]</a>,<a class="cite-link" href="#ref-31">[31]</a></sup></td>
+                <td>Columnar predicate pushdown, immutable concurrent reads, fast Polars/Arrow analytics<sup class="cite"><a class="cite-link" href="#ref-14">[14]</a>,<a class="cite-link" href="#ref-31">[31]</a></sup></td>
+                <td>Unsuitable for dense N-D arrays; pair every <code>.bdf.parquet</code> with a BattINFO JSON-LD <code>metadata.json</code> manifest<sup class="cite"><a class="cite-link" href="#ref-14">[14]</a>,<a class="cite-link" href="#ref-31">[31]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>Spectroscopy, Scattering & Single-Instrument Archives</strong></td>
+                <td><strong>HDF5 / NeXus (<code>.nxs</code>)</strong> validated via <strong><code>pynxtools</code></strong> (<code>NXxps</code>, <code>NXraman</code>, <code>NXem</code>, <code>NXsas</code>, <code>NXcanSAS</code>, <code>NXmonopd</code>)<sup class="cite"><a class="cite-link" href="#ref-6">[6]</a></sup></td>
+                <td>Self-describing hierarchy, <code>_errors</code> uncertainty fields, <code>h5web</code> interactive browser viewer, certified NXDL v2025.11 definitions<sup class="cite"><a class="cite-link" href="#ref-6">[6]</a></sup></td>
+                <td>Uncoordinated concurrent writes risk corrupting plain HDF5 without SWMR/MPI-IO; treat ingested <code>.nxs</code> archives as write-once objects<sup class="cite"><a class="cite-link" href="#ref-14">[14]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>3D Volumetric Imaging & Operando Tomography</strong></td>
+                <td><strong>Zarr v3</strong> (ratified May 2023; chunk-per-object on S3/GCS/Azure Blob)<sup class="cite"><a class="cite-link" href="#ref-14">[14]</a></sup></td>
+                <td>Lock-free parallel writes, cloud range-request slicing, native <code>xarray</code> access<sup class="cite"><a class="cite-link" href="#ref-14">[14]</a></sup></td>
+                <td>Poor fit for tiny 1D arrays where per-chunk object overhead outweighs parallel I/O benefits<sup class="cite"><a class="cite-link" href="#ref-14">[14]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>Gas Physisorption Isotherms</strong></td>
+                <td><strong>IUPAC AIF</strong> (STAR text archive) indexed via <strong><code>pyGAPS</code></strong><sup class="cite"><a class="cite-link" href="#ref-21">[21]</a></sup></td>
+                <td>Human-readable, NIST ISODB compatible, preserves raw pressure–uptake arrays and outgassing metadata</td>
+                <td>Retain original vendor exports alongside generated <code>.aif</code> files with SHA-256 verification hashes<sup class="cite"><a class="cite-link" href="#ref-36">[36]</a></sup>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="sec-2-capture">Bench-to-Archive Capture and Decoupled Workflow Orchestration</h3>
+        <p>
+          Laboratory adoption collapses whenever scientists must manually pre-process raw files before uploading them<sup class="cite"><a class="cite-link" href="#ref-7">[7]</a></sup>. <strong><code>datalab</code></strong> (MIT license, JOSS 2026; Python Flask backend, MongoDB, Vue.js frontend, Bokeh visualizations) directly resolves this friction via modular Python "data blocks" that directly ingest vendor files—including BioLogic <code>.mpr</code>, Arbin <code>.res</code>, Neware <code>.nda/.ndax</code>, BDF, Renishaw <code>.wdf</code>, Bruker/Panalytical/Rigaku XRD, NMR, DSC, and MS/TGA—render interactive plots, and maintain the evolving graph linking precursors, carbon batches, electrodes, and cells<sup class="cite"><a class="cite-link" href="#ref-7">[7]</a></sup>. Its opt-in federation (<code>purl.datalab-org.io</code>) mints globally unique prefixes for QR-labeled physical samples, and its official Terraform/OpenTofu, Ansible, Borg (encrypted offsite backup), and Grafana stack lowers self-hosting overhead<sup class="cite"><a class="cite-link" href="#ref-7">[7]</a></sup>. Where legal patent-priority timestamping is required, <strong>eLabFTW</strong> (AGPL-3.0, native RFC 3161 timestamping<sup class="cite"><a class="cite-link" href="#ref-8">[8]</a></sup>) can operate alongside <code>datalab</code>, exporting standardized <strong><code>.eln</code> (zipped RO-Crate JSON-LD)</strong> archives<sup class="cite"><a class="cite-link" href="#ref-8">[8]</a></sup> directly into an institutional <strong>NOMAD 2.0 Oasis</strong> (released October 2026)<sup class="cite"><a class="cite-link" href="#ref-5">[5]</a></sup>. NOMAD 2.0 serves as the unified FAIR warehouse uniting experimental NeXus records (<code>pynxtools</code> + <code>h5web</code>), computational DFT/MLIP outputs, NORTH containerized JupyterLab tools, and OPTIMADE/DCAT APIs<sup class="cite"><a class="cite-link" href="#ref-5">[5]</a>,<a class="cite-link" href="#ref-6">[6]</a></sup>.
+        </p>
+        <p>
+          Execution orchestration should remain decoupled across three distinct workload classes rather than forcing one scheduler across incompatible domains<sup class="cite"><a class="cite-link" href="#ref-15">[15]</a></sup>. High-throughput DFT, MLIP, and HRMC campaigns on HPC clusters belong in <strong><code>Jobflow</code> + <code>atomate2</code> + <code>jobflow-remote</code>/FireWorks</strong> (composable Python <code>Maker</code> objects with Pydantic outputs, automated error recovery via <code>custodian</code>, and native DFT/MLIP calculators<sup class="cite"><a class="cite-link" href="#ref-15">[15]</a></sup>) or <strong><code>AiiDA</code></strong> (when immutable provenance DAGs, Materials Cloud publishing, or Empa Aurora robotic cycling integration are prioritized<sup class="cite"><a class="cite-link" href="#ref-10">[10]</a></sup>). Cloud ETL, characterization pipelines, and ML retraining fit <strong>Dagster</strong> (asset-centric lineage and freshness contracts) or <strong>Prefect</strong> (dynamic Python-native execution)<sup class="cite"><a class="cite-link" href="#ref-15">[15]</a></sup>. Notably, Prefect acquired Dagster Labs on July 13, 2026, consolidating both products under the Prefect umbrella from August 2026 (positioned as Dagster for asset definitions, Prefect for execution, and FastMCP for agent access)<sup class="cite"><a class="cite-link" href="#ref-15">[15]</a></sup>. Following data-engineering practitioner recommendations for insulating pipelines against orchestrator roadmap drift<sup class="cite"><a class="cite-link" href="#ref-15">[15]</a></sup>, the platform should maintain a <strong>thin-orchestrator contract</strong>: keep all parsing, physics fitting, and validation code in standalone CLI-executable Python libraries so the orchestrator strictly handles scheduling, retries, and lineage. Finally, autonomous synthesis and testing hardware should be mediated asynchronously via <strong>FINALES</strong> across sites<sup class="cite"><a class="cite-link" href="#ref-39">[39]</a></sup>, coupled locally to <strong>ARES OS 2.0</strong> (gRPC/protobuf modular SDL orchestration<sup class="cite"><a class="cite-link" href="#ref-39">[39]</a></sup>) and <strong>SiLA 2</strong> instrument servers<sup class="cite"><a class="cite-link" href="#ref-15">[15]</a></sup>.
+        </p>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section class="report-section" id="sec-3">
+        <h2>3. Synthesis Informatics and Literature-Mining Pipelines</h2>
+
+        <h3 id="sec-3-schema">Canonical Carbon Synthesis Schema</h3>
+        <p>
+          Because disordered carbon microstructures are kinetically frozen products of precursor decomposition, missing synthesis descriptors block transfer across feedstocks and laboratories<sup class="cite"><a class="cite-link" href="#ref-16">[16]</a>,<a class="cite-link" href="#ref-17">[17]</a></sup>. A 2025 biomass hard-carbon ML study specifically noted that an earlier extensive hard-carbon ML model omitted pyrolysis temperature and annealing time as input features, constraining its ability to guide experimental optimization<sup class="cite"><a class="cite-link" href="#ref-17">[17]</a></sup>. Likewise, lignocellulosic hard-carbon reviews establish that precursor biopolymer ratios, indigenous mineral ash, and thermal residence time interact non-linearly to determine whether closed pores survive or collapse<sup class="cite"><a class="cite-link" href="#ref-16">[16]</a></sup>.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Synthesis Stage</th>
+                <th>Mandatory <code>Spec</code> & <code>Run</code> Schema Fields (with QUDT/EMMO Units)</th>
+                <th>Physical Mechanism Captured & Confounder Prevented</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Precursor Identity & Assay</strong></td>
+                <td>Precursor class (biomass, polymer, pitch, MOF/COF, carbide), botanical/commercial lot ID, moisture & <strong>ash content (wt%)</strong>, elemental/mineral impurity assay (e.g., K and inorganic ash species via XRF/elemental analysis), lignocellulosic fractions (<strong>cellulose / hemicellulose / lignin / extractives wt%</strong>), elemental C/H/O/N/S/P wt%<sup class="cite"><a class="cite-link" href="#ref-16">[16]</a></sup></td>
+                <td>Crystalline cellulose decomposes into graphitic walls for closed pores while amorphous lignin suppresses layer restacking and retains expanded interlayer spacing; residual mineral ash causes uncontrolled self-doping or catalytic graphitization, driving severe batch irreproducibility<sup class="cite"><a class="cite-link" href="#ref-16">[16]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Pre-Treatment & Templating</strong></td>
+                <td>Grinding & particle size distribution (PSD), drying temp/time, acid/base demineralization (acid type, molarity, temp, duration, residual ash), hydrothermal carbonization (T, P, t), oxidative crosslinking / pre-oxidation (T, atmosphere, t), sacrificial template (e.g., ZnO, polystyrene spheres, mass ratio)<sup class="cite"><a class="cite-link" href="#ref-16">[16]</a>,<a class="cite-link" href="#ref-22">[22]</a></sup></td>
+                <td>Decouples intrinsic carbon network assembly from ash catalysis; crosslinking and pre-oxidation prevent fluid-phase melting and soft-carbon graphitization<sup class="cite"><a class="cite-link" href="#ref-16">[16]</a>,<a class="cite-link" href="#ref-32">[32]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Thermal Conversion Profile</strong></td>
+                <td>Reactor type & heating mode (tube furnace, induction, flash Joule heating, CVD), full time–temperature telemetry array (multi-step pre-carbonization + final carbonization \(T_{\max}\), ramp rate °C/min, <strong>soak/dwell time</strong>, cooling rate), gas composition (N<sub>2</sub>, Ar, CO<sub>2</sub>, NH<sub>3</sub>, H<sub>2</sub>) & flow rate, sample batch mass, carbonization yield (wt%)<sup class="cite"><a class="cite-link" href="#ref-16">[16]</a>,<a class="cite-link" href="#ref-22">[22]</a></sup></td>
+                <td>Carbonization temperature is consistently the top SHAP driver of hard-carbon capacity and ICE (typical optimal window 1000–1600 °C)<sup class="cite"><a class="cite-link" href="#ref-17">[17]</a></sup>; pre-carbonization promotes closed-pore formation and higher ICE (e.g., bamboo HC ICE 90.87% → 92.55%)<sup class="cite"><a class="cite-link" href="#ref-16">[16]</a></sup>; excessive dwell (>3 h at high T) causes continuous graphitization and closed-pore elimination<sup class="cite"><a class="cite-link" href="#ref-16">[16]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>4. Activation, Doping & Coating</strong></td>
+                <td>Activation mode (physical CO<sub>2</sub>/steam vs. chemical KOH, H<sub>3</sub>PO<sub>4</sub>, ZnCl<sub>2</sub>), activator:carbon mass ratio, impregnation method, post-activation wash & rinse protocol, heteroatom/metal dopant precursor (urea, melamine, metal salt, nominal at%), CVD/carbon-coating parameters<sup class="cite"><a class="cite-link" href="#ref-17">[17]</a>,<a class="cite-link" href="#ref-22">[22]</a>,<a class="cite-link" href="#ref-32">[32]</a></sup></td>
+                <td>Governs micro/mesopore hierarchy (e.g., H<sub>3</sub>PO<sub>4</sub> generates mesopores with water-rinse recovery; KOH creates high-SSA micropores)<sup class="cite"><a class="cite-link" href="#ref-17">[17]</a></sup>, surface polarity/pseudocapacitance, M–N<sub>x</sub> active-site coordination<sup class="cite"><a class="cite-link" href="#ref-34">[34]</a></sup>, and SEI-suppressing surface sealing<sup class="cite"><a class="cite-link" href="#ref-22">[22]</a>,<a class="cite-link" href="#ref-32">[32]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>5. Electrode Fabrication</strong></td>
+                <td>Active : conductive additive : binder mass ratio (e.g., 90:0:10 Na-CMC or 80:10:10 CB:PVDF), solvent, slurry preparation, current collector (Al/Cu/Ni/carbon cloth), <strong>areal active mass loading (mg/cm²)</strong>, <strong>electrode thickness (μm)</strong>, calendering pressure & final electrode density (g/cm³) / total and external porosity (%)<sup class="cite"><a class="cite-link" href="#ref-32">[32]</a>,<a class="cite-link" href="#ref-33">[33]</a></sup></td>
+                <td>Connects powder properties to device performance; prevents thin-film (<0.1–1 mg/cm²) supercapacitor inflation and high-loading (>50 mg/cm²) half-cell overcharging artifacts<sup class="cite"><a class="cite-link" href="#ref-32">[32]</a>,<a class="cite-link" href="#ref-33">[33]</a></sup>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="sec-3-llm">Bootstrapping Seed Databases via Verified LLM/VLM Literature Mining</h3>
+        <p>
+          While internally measured bench records are primary, new platform instances benefit from literature baselines to map prior synthesis space. However, a 2026 review of LLMs for porous materials notes that most text-mining pipelines to date have targeted MOFs rather than porous carbons<sup class="cite"><a class="cite-link" href="#ref-18">[18]</a></sup>, and carbon literature exhibits extreme feature sparsity: a January 2026 LLM-extracted porous-carbon supercapacitor dataset compiled from approximately 1,000 publications yielded <strong>9,962 cleaned entries</strong>, yet filtering for rows without missing core features left just <strong>284 trainable records</strong>—a <strong>97.1% attrition rate</strong><sup class="cite"><a class="cite-link" href="#ref-18">[18]</a></sup>. Manually curated hard-carbon ML datasets similarly cluster around a few hundred complete records (e.g., 350 valid entries<sup class="cite"><a class="cite-link" href="#ref-17">[17]</a></sup>).
+        </p>
+        <p>To mine historical carbon literature without polluting the knowledge graph with hallucinations<sup class="cite"><a class="cite-link" href="#ref-18">[18]</a></sup>, implement a four-stage schema-validated pipeline:</p>
+        <ol>
+          <li><strong>Layout, Table, and Equation Parsing:</strong> Convert PDFs and Supporting Information using <strong>MinerU</strong> or <strong>Docling</strong><sup class="cite"><a class="cite-link" href="#ref-19">[19]</a></sup>. According to a 2026 GPU-cloud practitioner benchmark (Spheron), MinerU's UniMERNet exceeds <strong>90% BLEU</strong> on IM2LaTeX displayed equations (versus <70% for Docling and Marker on complex multi-line equations) at 1,200–1,500 formula-dense pages/hour on a single L40S GPU, whereas self-hosted Docling processes ~10,000 pages for an estimated US$7.96 on L40S versus US$100 on Azure Document Intelligence (May 2026 rates)<sup class="cite"><a class="cite-link" href="#ref-19">[19]</a></sup>. Because no independent carbon-literature parsing benchmark exists, teams should evaluate both on identical held-out carbon PDFs—pinning model weights and auditing MinerU's Apache-2.0-derived custom license versus Docling's MIT license<sup class="cite"><a class="cite-link" href="#ref-19">[19]</a></sup>.</li>
+          <li><strong>Multi-Pass Extraction with Source Tracking:</strong> Pair <strong>ChatExtract</strong> conversational verification (Polak & Morgan, <em>Nature Communications</em> 2024: redundant follow-up validation achieving 90.8% precision / 87.7% recall on text and 91% precision / 89% recall on structured table datapoints with GPT-4 on inorganic/metallic property benchmarks—requiring fresh calibration on carbon synthesis text<sup class="cite"><a class="cite-link" href="#ref-19">[19]</a></sup>) with <strong>MetMINE-style multi-stage source-passage tracking</strong>, which raised F1 by 6.7–7.3% and recall by 11.7–12.6% by preventing implicit sample variants (such as an annealed control sample) from being missed<sup class="cite"><a class="cite-link" href="#ref-19">[19]</a></sup>. Enforce provider-native structured JSON outputs validated against the platform's <strong>Pydantic</strong> schemas at temperature = 0 (recognizing that even T = 0 does not guarantee strict bit-level determinism across hosted LLM APIs)<sup class="cite"><a class="cite-link" href="#ref-19">[19]</a></sup>.</li>
+          <li><strong>Multimodal Figure Routing and Chemical Graph Recognition:</strong> Because adsorption isotherms, spectra, and charge–discharge curves frequently appear solely as plots<sup class="cite"><a class="cite-link" href="#ref-21">[21]</a></sup>, route extracted figure crops to VLM chart classification and dedicated digitization queues, and use graph-based recognizers such as <code>MolGrapher</code> to parse precursor or dopant molecular diagrams<sup class="cite"><a class="cite-link" href="#ref-19">[19]</a></sup>.</li>
+          <li><strong>Two-Tier Verification and Trust Tagging:</strong> Subject every extracted record to (a) deterministic rule checks (unit normalization, elemental/mass-balance sums, physically valid interlayer spacing and 0 < ICE ≤ 100% without presodiation) and (b) confidence-triggered source-justification checks routing low-confidence or rule-failing records to a human curator queue<sup class="cite"><a class="cite-link" href="#ref-19">[19]</a></sup>. Permanently tag every database attribute with its <code>data_origin</code> and trust tier (<code>Raw_Instrument_Verified</code> > <code>Literature_Table_Verified</code> > <code>Literature_Figure_Digitized</code> > <code>Simulated_MLIP</code>) so noisy scraped numbers never overwrite verified laboratory runs<sup class="cite"><a class="cite-link" href="#ref-9">[9]</a>,<a class="cite-link" href="#ref-31">[31]</a></sup>.</li>
+        </ol>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section class="report-section" id="sec-4">
+        <h2>4. Automated Characterization Pipelines and Physics-Based Anti-Pitfall Guards</h2>
+        <p>
+          The single highest-leverage design rule in a carbon informatics platform is <strong>refusing to treat author-reported summary metrics as ground truth</strong> whenever raw experimental files exist. Across gas physisorption, Raman spectroscopy, XPS, XRD, and electrochemistry, published interlaboratory audits reveal systematic human and methodological distortions large enough to invert structure–property trends before a single predictive model is trained.
+        </p>
+
+        <figure class="figure-card" id="fig-2">
+          <div class="figure-topbar">
+            <span class="figure-eyebrow">Figure 2 · Interactive Characterization Error Audit</span>
+            <div class="figure-tools">
+              <a class="tool-link" href="assets/charts/fig2-characterization-errors.html" target="_blank" rel="noopener noreferrer">Open Standalone ↗</a>
+              <a class="tool-link" href="data/benchmarks.json" download="carbon-benchmarks.json">Data JSON ⬇</a>
+            </div>
+          </div>
+          <iframe class="chart-frame" data-chart-id="fig2" src="assets/charts/fig2-characterization-errors.html" title="Unstandardized Carbon Characterization Introduces Multi-Fold Systematic Errors" style="height: 860px;" loading="lazy"></iframe>
+        </figure>
+
+        <h3 id="sec-4-physisorption">Gas Physisorption: Unambiguous BET and Multi-Probe Pore Size Distributions</h3>
+        <p>
+          Manual BET area extraction is irreproducible even among experienced groups: in the 60-laboratory round-robin study by Osterrieth et al. (<em>Advanced Materials</em> 2022) across 18 anonymized isotherms spanning zeolites, mesoporous silicas, MOFs, and COFs, virtually no two laboratories reported identical BET areas, spreads exceeded 300 m²/g on every isotherm, and estimates on NU-1104 spanned 1,757–9,341 m²/g (more than fivefold) despite 90% of groups reporting use of the Rouquerol criteria<sup class="cite"><a class="cite-link" href="#ref-20">[20]</a></sup>. For functionalized and microporous carbons, probe-gas physics adds a second systematic bias (IUPAC 2015 Technical Report, Thommes et al.): N<sub>2</sub> at 77 K possesses a permanent quadrupole moment that interacts specifically with oxygen/nitrogen surface groups and faces severe kinetic diffusion barriers in ultramicropores (<0.7 nm)<sup class="cite"><a class="cite-link" href="#ref-21">[21]</a></sup>. <strong>Argon at 87 K</strong> avoids quadrupolar interactions and is IUPAC-recommended for micropore analysis down to ~0.45 nm, whereas <strong>CO<sub>2</sub> at 273 K</strong> accesses narrow ultramicropores (<0.7–0.85 nm) inaccessible to cryogenic N<sub>2</sub>—illustrated in hard carbon HC-800-1500, which yields 123.8 m²/g by N<sub>2</sub> (77 K) versus <strong>236.6 m²/g by CO<sub>2</sub> (273 K)</strong><sup class="cite"><a class="cite-link" href="#ref-21">[21]</a></sup>.
+        </p>
+        <p>
+          The platform ingests raw vendor sorption exports (CSV, Excel, JSON, or instrument text) into <strong>IUPAC AIF</strong> archives via <strong><code>pyGAPS</code></strong><sup class="cite"><a class="cite-link" href="#ref-21">[21]</a></sup>. It automatically executes <strong>BETSI</strong> (extending the Rouquerol criteria to select the highest permissible relative-pressure point at the isotherm knee with minimum error, which contracted the NU-1104 spread from ~7,500 m²/g to 235 m²/g<sup class="cite"><a class="cite-link" href="#ref-20">[20]</a></sup>) and stores both the full valid BET distribution and the optimal assignment. Pore size distributions are computed using <strong>NLDFT / classical DFT</strong> carbon pore kernels across both the adsorption branch (metastable kernel) and desorption branch (equilibrium kernel), automatically flagging IUPAC Type H2(a)/H2(b) hysteresis loops caused by ink-bottle necks or cavitation<sup class="cite"><a class="cite-link" href="#ref-21">[21]</a></sup>.
+        </p>
+
+        <h3 id="sec-4-saxs">SAXS and Pycnometry: Quantifying Closed Porosity</h3>
+        <p>
+          Gas physisorption detects only open pores connected to the particle exterior, leaving it blind to <strong>closed nanopores</strong>—the primary low-voltage sodium storage cavities in hard carbon anodes<sup class="cite"><a class="cite-link" href="#ref-22">[22]</a>,<a class="cite-link" href="#ref-32">[32]</a></sup>. Combining <strong>helium pycnometry</strong> true skeletal density (\(\rho_{\text{He}}\)) against ideal graphite (2.26 g/cm³, verified on HOPG) quantifies closed-pore volume<sup class="cite"><a class="cite-link" href="#ref-22">[22]</a></sup>:
+        </p>
+        <div class="math-block">$$V_{\text{closed}} = \frac{1}{\rho_{\text{He}}} - \frac{1}{2.26}$$</div>
+        <p>
+          Because helium can still penetrate certain bottlenecked ultramicropores, the schema also supports <strong>butanol pycnometry</strong> (probing pore accessibility closer to liquid-phase electrolyte scale<sup class="cite"><a class="cite-link" href="#ref-22">[22]</a></sup>) and couples pycnometry with <strong>Small-Angle X-Ray Scattering (SAXS)</strong> stored in <strong><code>NXsas</code>/<code>NXcanSAS</code></strong><sup class="cite"><a class="cite-link" href="#ref-6">[6]</a></sup>. Automated SAXS fitting models the low-q Porod slope (\(q^{-4}\), macroscopic grain surface area) alongside the intermediate-q nanopore shoulder (q ≈ 0.03–0.5 Å<sup>−1</sup>, Stevens–Dahn / Debye–Bueche autocorrelation formalism) to extract correlation length (\(\xi\)), closed pore diameter (\(d_a\), e.g., 1.82 nm in one operando study and 3.47–4.5 nm across 800–1600 °C in cork-derived hard carbons), and operando SAXS electron-density contrast reduction below 0.2 V confirming reversible Na pore filling<sup class="cite"><a class="cite-link" href="#ref-22">[22]</a></sup>.
+        </p>
+
+        <h3 id="sec-4-raman">Raman Spectroscopy: Excitation Normalization and Disorder Disambiguation</h3>
+        <p>
+          Visible Raman scattering in disordered carbon is always a resonant \(\pi\)-state process<sup class="cite"><a class="cite-link" href="#ref-23">[23]</a></sup>, creating two pitfalls that routinely corrupt multi-source ML tables. First, the disorder-induced D band disperses at ~50–60 cm<sup>−1</sup>/eV, and in nanographitic regimes (\(L_a \ge 30\text{ nm}\)), Cançado et al. showed that the integrated intensity ratio scales inversely with the fourth power of excitation energy, \((I_D/I_G) E_L^4 = 490 / L_a\)<sup class="cite"><a class="cite-link" href="#ref-23">[23]</a></sup>. Switching from a 532 nm to a 633 nm laser doubles \(I_D/I_G\) (2.00×), and switching to 785 nm inflates it by <strong>4.74×</strong>; quoting \(I_D/I_G\) without laser excitation wavelength is therefore physically meaningless<sup class="cite"><a class="cite-link" href="#ref-23">[23]</a></sup>. Second, under the Ferrari–Robertson three-stage model, \(I_D/I_G\) behaves <strong>non-monotonically</strong>—rising with disorder from graphite to nanocrystalline graphite (Stage 1) and falling as aromatic rings break apart into amorphous carbon (Stage 2)—so one \(I_D/I_G\) value maps to two distinct defect regimes<sup class="cite"><a class="cite-link" href="#ref-23">[23]</a></sup>. Moreover, choosing Breit–Wigner–Fano (BWF)+Lorentzian versus double-Gaussian or five-band Sadezky deconvolution (adding amorphous D3 near 1500 cm<sup>−1</sup> and disordered/polyene D4 near 1200 cm<sup>−1</sup>) reverses the apparent direction of D-peak shifts with disorder<sup class="cite"><a class="cite-link" href="#ref-23">[23]</a></sup>.
+        </p>
+        <p>
+          The platform archives raw spectra in <strong><code>NXraman</code></strong><sup class="cite"><a class="cite-link" href="#ref-6">[6]</a></sup> enforcing mandatory excitation wavelength, sample laser power (preventing laser-induced thermal damage), objective, and wavenumber/intensity calibration aligned to <strong>CWA 18133:2024</strong> via <strong><code>ramanchada2</code></strong><sup class="cite"><a class="cite-link" href="#ref-24">[24]</a></sup>. Automated despiking, baseline correction, and multi-protocol deconvolution execute via <strong><code>RamanSPy</code></strong>, <strong><code>PyFasma</code></strong>, and <strong><code>lmfit</code></strong><sup class="cite"><a class="cite-link" href="#ref-24">[24]</a></sup>. Every processed record stores <strong>G-band linewidth (\(\Gamma_G\))</strong> and G-peak position (\(\omega_G\)) alongside \(I_D/I_G\) and \(A_D/A_G\), because \(\Gamma_G\) increases monotonically as crystallite size \(L_a\) shrinks below the optical phonon coherence length (\(\ell_C \approx 30\text{ nm}\), down to ~2.8 nm), uniquely resolving Stage 1 versus Stage 2 ambiguity<sup class="cite"><a class="cite-link" href="#ref-23">[23]</a></sup>.
+        </p>
+
+        <h3 id="sec-4-xps">X-Ray Photoelectron Spectroscopy (XPS): Defeating the 40% Fitting-Error Rate</h3>
+        <p>
+          A systematic audit of published XPS literature identified major errors in <strong>30% of all XPS analyses</strong> and <strong>~40% of papers presenting fitted spectra</strong>, with carbon being among the most frequently analyzed elements<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a></sup>. Three recurring errors dominate carbon XPS: (i) referencing binding energies to a fixed adventitious carbon (AdC) value, even though Greczynski and Hultman demonstrated that the AdC C 1s peak aligns to the vacuum level rather than the sample Fermi level, shifting with sample work function<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a></sup>; (ii) fitting conductive sp² carbon with symmetric Voigt/Gaussian profiles instead of <strong>asymmetric</strong> line shapes (e.g., Doniach–Šunjić), creating phantom high-binding-energy functional peaks<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a></sup>; and (iii) holding sp² (e.g., 284.25 eV) and sp³ (285.35 eV) references rigid in oxygenated carbons, where atomistic ML-XPS simulations show that neighboring oxygen atoms shift local electrostatic potentials and move sp² C 1s peaks toward higher binding energies<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a></sup>.
+        </p>
+        <p>
+          Raw survey and core-level narrow scans archive into <strong><code>NXxps</code></strong><sup class="cite"><a class="cite-link" href="#ref-6">[6]</a></sup>. Auditable batch fitting runs in open-source <strong><code>KherveFitting</code></strong> (BSD-3, reading VAMAS <code>.vms</code>, Thermo Avantage, Kratos, PHI, and Scienta files with multi-region Shirley backgrounds and Monte Carlo peak uncertainties)<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a></sup> under constrained asymmetric sp² line shapes. An automated <strong>stoichiometric consistency guard</strong> compares fitted C–O and C–N C 1s sub-peaks against survey-quantified O 1s and N 1s atomic percentages, flagging contradictions<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a></sup>. For heavily oxygenated or disordered carbons, forward <strong>ML-XPS prediction</strong> (GW/DFT-trained models achieving ~500 meV MAE, comparable to standard laboratory XPS broadening) validates candidate motif assignments directly against atomistic structures<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a></sup>.
+        </p>
+
+        <h3 id="sec-4-waxs">Turbostratic WAXS/XRD and Multiscale Microscopy</h3>
+        <p>
+          Standard Rietveld refinement breaks down on non-graphitic carbons because turbostratic stacks lack 3D periodicity<sup class="cite"><a class="cite-link" href="#ref-26">[26]</a></sup>. Raw diffraction files ingest into <strong><code>NXmonopd</code></strong> / <code>datalab</code> XRD blocks<sup class="cite"><a class="cite-link" href="#ref-6">[6]</a>,<a class="cite-link" href="#ref-7">[7]</a></sup>, applying polarization, absorption, carbon atomic form factor \(f_c(s)\), and physical incoherent scattering corrections before running turbostratic whole-pattern fitting via <strong>Ruland–Smarsly (<code>OctCarb</code>/<code>CarbX</code>, supporting both X-ray and neutron data)</strong> and <strong><code>CARBONXS</code></strong> (Shi et al. stacking-fault refinement, noting its X-ray-only scope and polynomial background)<sup class="cite"><a class="cite-link" href="#ref-26">[26]</a></sup>. Conventional crystallographic tools (<strong><code>easyXRD</code>/GSAS-II</strong> and <strong><code>xrdfit</code></strong>) remain reserved for crystalline ash minerals, Si/C composites, or carbide phases<sup class="cite"><a class="cite-link" href="#ref-26">[26]</a></sup>.
+        </p>
+        <p>
+          Microscopy images and detector metadata convert to <strong><code>NXem</code></strong> via <strong><code>pynxtools-em</code></strong><sup class="cite"><a class="cite-link" href="#ref-6">[6]</a></sup>. Automated <strong>HRTEM lattice-fringe workflows</strong> restrict analysis to thin particle edges (reducing thickness-projection overlap), require calibrated pixel-to-nm scales and defocus logs to guard against contrast-transfer-function distortion, and execute skeletonization and branch elimination (building on carbon fringe-mapping protocols like <code>HRTEMFringeMapping</code> and polyline geometric DBSCAN clustering recently validated on layered catalyst fringes) to extract distributions of fringe length, tortuosity (including fraction with tortuosity > 1.5), inter-fringe spacing, and stack layer count<sup class="cite"><a class="cite-link" href="#ref-26">[26]</a></sup>. For 3D FIB-SEM and X-ray nano-CT electrode volumes stored in <strong>Zarr v3</strong>, <strong><code>PoreSpy</code></strong> and <strong><code>OpenPNM</code></strong> compute chord-length distributions, watershed pore networks, and intra-particle versus inter-particle porosity<sup class="cite"><a class="cite-link" href="#ref-26">[26]</a>,<a class="cite-link" href="#ref-32">[32]</a></sup>.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Modality</th>
+                <th>Standard Container</th>
+                <th>Open-Source Python/Compute Engine</th>
+                <th>Automated Physics Guardrail & Rejected Pitfall</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Physisorption (N<sub>2</sub>, Ar, CO<sub>2</sub>)</strong></td>
+                <td>IUPAC <strong>AIF</strong><sup class="cite"><a class="cite-link" href="#ref-21">[21]</a></sup></td>
+                <td><strong><code>pyGAPS</code></strong>, <strong>BETSI</strong>, NLDFT / classical DFT<sup class="cite"><a class="cite-link" href="#ref-20">[20]</a>,<a class="cite-link" href="#ref-21">[21]</a></sup></td>
+                <td>Rejects manual single-range BET fits; enforces extended Rouquerol knee selection; flags N<sub>2</sub>-only ultramicropore undercounting (<0.7 nm) and H2 cavitation hysteresis<sup class="cite"><a class="cite-link" href="#ref-20">[20]</a>,<a class="cite-link" href="#ref-21">[21]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>SAXS & Pycnometry</strong></td>
+                <td><strong><code>NXsas</code> / <code>NXcanSAS</code></strong><sup class="cite"><a class="cite-link" href="#ref-6">[6]</a></sup></td>
+                <td>Debye–Bueche + Porod solver; He/butanol \(\rho\) calculator<sup class="cite"><a class="cite-link" href="#ref-22">[22]</a></sup></td>
+                <td>Computes \(V_{\text{closed}} = \rho_{\text{He}}^{-1} - 2.26^{-1}\); pairs skeletal density with intermediate-q SAXS pore diameter \(d_a\) and correlation length \(\xi\)<sup class="cite"><a class="cite-link" href="#ref-22">[22]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>Raman Spectroscopy</strong></td>
+                <td><strong><code>NXraman</code></strong><sup class="cite"><a class="cite-link" href="#ref-6">[6]</a></sup></td>
+                <td><strong><code>ramanchada2</code></strong>, <strong><code>RamanSPy</code></strong>, <strong><code>PyFasma</code></strong>, <strong><code>lmfit</code></strong><sup class="cite"><a class="cite-link" href="#ref-24">[24]</a></sup></td>
+                <td>Blocks ingestion of \(I_D/I_G\) lacking \(\lambda_L\); logs CWA 18133:2024 calibration; requires \(\Gamma_G\) and \(\omega_G\) to break Stage 1/Stage 2 non-monotonicity<sup class="cite"><a class="cite-link" href="#ref-23">[23]</a>,<a class="cite-link" href="#ref-24">[24]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>XPS</strong></td>
+                <td><strong><code>NXxps</code></strong><sup class="cite"><a class="cite-link" href="#ref-6">[6]</a></sup></td>
+                <td><strong><code>KherveFitting</code></strong> (BSD-3), ML-XPS forward server<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a></sup></td>
+                <td>Flags blind fixed-AdC referencing; enforces asymmetric sp² line shapes; cross-checks C 1s functional fits against survey O 1s/N 1s stoichiometry<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>WAXS / XRD</strong></td>
+                <td><strong><code>NXmonopd</code></strong><sup class="cite"><a class="cite-link" href="#ref-6">[6]</a></sup></td>
+                <td><strong><code>OctCarb</code> (Ruland–Smarsly)</strong>, <strong><code>CARBONXS</code></strong>, <code>easyXRD</code>/GSAS-II<sup class="cite"><a class="cite-link" href="#ref-26">[26]</a></sup></td>
+                <td>Replaces crystalline Rietveld with turbostratic interlayer + intralayer scattering refinement and physical background corrections<sup class="cite"><a class="cite-link" href="#ref-26">[26]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>HRTEM & 3D Tomography</strong></td>
+                <td><strong><code>NXem</code></strong> (<code>pynxtools-em</code>) + <strong>Zarr v3</strong><sup class="cite"><a class="cite-link" href="#ref-6">[6]</a>,<a class="cite-link" href="#ref-14">[14]</a></sup></td>
+                <td>Fringe skeletonization + geometric clustering; <strong><code>PoreSpy</code></strong> / <strong><code>OpenPNM</code></strong><sup class="cite"><a class="cite-link" href="#ref-26">[26]</a></sup></td>
+                <td>Requires defocus/scale calibration; eliminates branched-fringe artifacts; separates internal closed voids from inter-particle electrode porosity<sup class="cite"><a class="cite-link" href="#ref-26">[26]</a>,<a class="cite-link" href="#ref-32">[32]</a></sup>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section class="report-section" id="sec-5">
+        <h2>5. Multiscale Structure Generation, Machine-Learned Interatomic Potentials, and Digital Twins</h2>
+        <p>
+          Experimental characterization of amorphous and nanoporous carbon is mathematically under-determined: multiple distinct 3D networks of curved graphene sheets, vacancies, non-hexagonal rings, and heteroatoms can match a given diffraction or spectroscopic curve<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a></sup>. Embedding an automated <strong>atomistic digital-twin engine</strong> directly in the platform generates physically relaxed 3D models constrained by experimental density, scattering, and spectroscopy, unlocking descriptors (closed-pore accessibility, Na insertion voltages, M–N–C binding energetics) that are difficult or impossible to isolate experimentally<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a>,<a class="cite-link" href="#ref-29">[29]</a></sup>.
+        </p>
+
+        <h3 id="sec-5-mlip">Tiered MLIP Selection: Specialized Potentials vs. Universal Foundation Models</h3>
+        <p>
+          Empirical bond-order potentials (Tersoff, REBO, AIREBO, LCBOP, EDIP, ABOP) remain fast for exploratory prototyping and reactive force fields (ReaxFF) model bond-breaking reactions, but empirical potentials carry known parameter biases in sp²/sp³ balance, ring statistics, and graphitization tendency<sup class="cite"><a class="cite-link" href="#ref-27">[27]</a></sup>. Production platform simulations therefore deploy <strong>Machine-Learned Interatomic Potentials (MLIPs)</strong> in two tiers. For <strong>large-scale pure-carbon pyrolysis and graphitization</strong>, specialized potentials dominate throughput: <strong>GAP-20 / C-GAP-20U</strong> (trained on 6,088 DFT configurations spanning dimers, SACADA allotropes, fullerenes, nanotubes, crystals, defects, and amorphous phases<sup class="cite"><a class="cite-link" href="#ref-27">[27]</a></sup>) established the quantum-accuracy baseline, but incurs heavy CPU cost (~100× slower than classical ABOP). <strong>ACE (Atomic Cluster Expansion, Qamar et al., <em>JCTC</em> 2023)</strong> reaches GAP-class accuracy on amorphous carbon (energy RMSE <strong>18.01 meV/atom</strong>) while running <strong>>100× faster than GAP on CPU cores</strong> in LAMMPS<sup class="cite"><a class="cite-link" href="#ref-27">[27]</a></sup>. <strong>NEP / NEP4 / NEP89 (Neuroevolution Potential in GPUMD 4.0, Fan et al. 2025)</strong> delivers near-DFT accuracy (6.3 meV/atom energy RMSE and 325.7 meV/Å force RMSE on amorphous carbon nanotubes; 21.2 meV/atom and 0.113 eV/Å on Li–Si–C anodes) at GPU speeds reaching <strong>~1.9 × 10<sup>7</sup> atom·step/s</strong> and <strong>7 × 10<sup>6</sup> atom·step/s</strong> across 15 million atoms on a single NVIDIA H800 GPU (NEP89)—making 10<sup>5</sup>-atom melt–quench–graphitization phase diagrams routine<sup class="cite"><a class="cite-link" href="#ref-27">[27]</a></sup>.
+        </p>
+        <p>
+          Extending specialized pure-carbon MLIPs to chemically realistic heteroatoms (O, H, N, S, P, Na, Li, transition metals) requires expensive new DFT datasets and retraining<sup class="cite"><a class="cite-link" href="#ref-28">[28]</a></sup>. <strong>Universal foundation MLIPs</strong> bypass full retraining, yet a 2026 stress test of six leading foundation models across >10,000 pure-carbon DFT (PBE) configurations and >3,000 O/H-functionalized graphene-oxide structures demonstrates that <strong>low near-equilibrium DFT errors do not predict dynamical stability in reactive carbon trajectories</strong><sup class="cite"><a class="cite-link" href="#ref-28">[28]</a></sup>.
+        </p>
+
+        <figure class="figure-card" id="fig-3">
+          <div class="figure-topbar">
+            <span class="figure-eyebrow">Figure 3 · Interactive Foundation MLIP Stress-Test Benchmark</span>
+            <div class="figure-tools">
+              <a class="tool-link" href="assets/charts/fig3-mlip-benchmarks.html" target="_blank" rel="noopener noreferrer">Open Standalone ↗</a>
+              <a class="tool-link" href="data/benchmarks.json" download="carbon-benchmarks.json">Data JSON ⬇</a>
+            </div>
+          </div>
+          <iframe class="chart-frame" data-chart-id="fig3" src="assets/charts/fig3-mlip-benchmarks.html" title="Foundation MLIP Accuracy Does Not Guarantee Dynamical Stability in Disordered Carbon" style="height: 820px;" loading="lazy"></iframe>
+        </figure>
+
+        <p>
+          Two architectural rules follow directly from these stress-test findings<sup class="cite"><a class="cite-link" href="#ref-28">[28]</a></sup>. First, route pure-carbon 10<sup>4</sup>–10<sup>5</sup>-atom pyrolysis trajectories to <strong>NEP (GPUMD)</strong> or <strong>ACE (LAMMPS)</strong><sup class="cite"><a class="cite-link" href="#ref-27">[27]</a></sup>, while routing heteroatom-doped (C–O–H–N–Na) simulations to <strong>MACE-MH-1-OMAT</strong> (the only model completing all 35 O/H melt-quench runs across 0.5–3.5 g/cm³) or <strong>ORB-v3-consv-inf-OMAT</strong> (highest aggregate DFT score of 0.764 and tighter worst-case bulk force bounds: max 1,592 meV/Å versus MACE-MH-1's extreme-compression spike)<sup class="cite"><a class="cite-link" href="#ref-28">[28]</a></sup>. Second, embed mandatory <strong>on-the-fly active-learning guardrails</strong>: because even leading foundation potentials exhibit potential-energy-surface "holes" under high compression—and UMA-S-1.1-OMAT develops spurious carbon-dimer minima at 2.2 Å and 4.1 Å separated by a >10 eV/atom barrier—production trajectories must monitor minimum bond lengths, over-coordination, and multi-head force disagreements, automatically invoking DFT spot-checks and <strong>multi-head replay fine-tuning</strong> (demonstrated in MACE-MP-0b3 and MACE-MH-1 to reduce domain force errors while preserving bulk transferability) or <strong>frozen-layer transfer learning</strong> (which matched from-scratch MACE accuracy using 20% of the DFT training data in Cu–H benchmarks)<sup class="cite"><a class="cite-link" href="#ref-28">[28]</a></sup>.
+        </p>
+
+        <h3 id="sec-5-workflows">Structure-Generation Workflows, Multiscale Descriptors, and Visual Exploration</h3>
+        <p>The platform's HPC workflow engine (<code>Jobflow</code>/<code>atomate2</code> or <code>AiiDA</code>) exposes four parameterized carbon structure generators whose extended XYZ/CIF outputs link directly to experimental sample records:</p>
+        <ol>
+          <li><strong>Melt–Graphitization–Quench MD:</strong> High-temperature annealing and quenching across target densities (0.5–2.2 g/cm³) using NEP, ACE, or MACE to generate nanoporous and glassy carbon networks<sup class="cite"><a class="cite-link" href="#ref-27">[27]</a>,<a class="cite-link" href="#ref-28">[28]</a></sup>.</li>
+          <li><strong>Alternating MD–HRMC (Hybrid Reverse Monte Carlo):</strong> Pure RMC produces strained 3- and 4-membered rings, whereas running MD <em>after</em> RMC erodes medium-range (>4 Å) experimental correlations<sup class="cite"><a class="cite-link" href="#ref-29">[29]</a></sup>. Interleaving short NVT MD relaxation blocks with HRMC moves weighted by both experimental scattering and MLIP energy penalties preserves both chemical realism and scattering fidelity<sup class="cite"><a class="cite-link" href="#ref-27">[27]</a>,<a class="cite-link" href="#ref-29">[29]</a></sup>.</li>
+          <li><strong>Templated Active-Learning Structure Search (RAFFLE/AGOX + MACE):</strong> Adopting the August 2026 protocol that built <strong>13,096 hard carbon structures</strong> (702–4,378 atoms, average 2,002 atoms; sp³ fraction 0.25–0.55; density 1.4–2.2 g/cm³), populate graphene or randomly oriented multilayer graphite flake hosts containing removable non-interacting spherical/cylindrical templates to sculpt closed pores, pre-relaxing with a \(\Delta\)-learned CHGNet model (BFGS < 0.05 eV/Å) and refining with MACE-MPA-0 + Grimme D3 (FIRE < 0.02 eV/Å)<sup class="cite"><a class="cite-link" href="#ref-29">[29]</a></sup>.</li>
+          <li><strong>Spectroscopy-Driven GCMC Reconstruction:</strong> Couple GAP/MACE with an on-the-fly GW/DFT-trained ML-XPS binding-energy predictor inside a modified-Hamiltonian Grand-Canonical Monte Carlo loop to construct oxygenated a-CO<sub>x</sub> structures reproducing experimental XPS spectra by design, followed by NetworkX/ASE graph motif deconvolution<sup class="cite"><a class="cite-link" href="#ref-25">[25]</a></sup>.</li>
+        </ol>
+        <p>
+          Every generated atomistic configuration passes automatically through a multiscale featurization pipeline outputting Parquet feature tables and interactive <strong>Chemiscope 1.0</strong> datasets. At the local atomic scale, compute <strong>SOAP</strong> descriptors (e.g., radial cutoff 5.5 Å, \(n_{\max} = l_{\max} = 16\), kernel power \(\zeta = 4\), extended to multispecies SOAP for C/O/H/N)<sup class="cite"><a class="cite-link" href="#ref-30">[30]</a></sup> alongside invariant latent embeddings from a <strong>frozen MACE-MP-0 small</strong> encoder (mean/max/std pooled to 768 dimensions and PCA-compressed to 24 components, as validated across the 13,096 hard-carbon library)<sup class="cite"><a class="cite-link" href="#ref-29">[29]</a></sup>. At the medium-range topological scale, extract sp²/sp³ fractions, <strong>Franzblau shortest-path ring statistics</strong><sup class="cite"><a class="cite-link" href="#ref-29">[29]</a></sup>, and <strong>Persistent Homology (PH)</strong> persistence diagrams—which encode hierarchical ring and void topology without hyperparameter tuning and predict amorphous thermal conductivity and mechanical behavior<sup class="cite"><a class="cite-link" href="#ref-30">[30]</a></sup>. At the pore-network scale, execute <strong>PoreBlazer v4.0</strong> and <strong>Zeo++</strong> (largest cavity diameter, pore limiting diameter, helium pore volume, and probe-radius-dependent accessible surface area)<sup class="cite"><a class="cite-link" href="#ref-30">[30]</a></sup>, complemented by <strong>steric accessibility voxel grids</strong> that explicitly separate cell-normalized from void-normalized blocked (closed) pore fractions and locate Na-insertion voids >2.18 Å from carbon atoms<sup class="cite"><a class="cite-link" href="#ref-29">[29]</a>,<a class="cite-link" href="#ref-30">[30]</a></sup>. Embedding <strong>Chemiscope 1.0</strong> (JOSS 2026, BSD license; WebGL/3Dmol.js + Plotly.js, handling 100,000–1,000,000 points at sub-second response) natively in the web portal and Jupyter/Streamlit workspaces allows researchers to link 2D/3D SOAP, Persistent Homology, or electrochemical maps directly to 3D structures and atom-centered environments<sup class="cite"><a class="cite-link" href="#ref-30">[30]</a></sup>.
+        </p>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section class="report-section" id="sec-6">
+        <h2>6. Electrochemical Informatics and Application-Specific Validation Engines</h2>
+        <p>
+          Electrochemistry translates synthesis history and multiscale carbon structure into device performance—and is where unstandardized testing protocols and calculation conventions most severely distort cross-laboratory comparisons<sup class="cite"><a class="cite-link" href="#ref-32">[32]</a>,<a class="cite-link" href="#ref-33">[33]</a></sup>.
+        </p>
+
+        <h3 id="sec-6-ingestion">Unified Time-Series Ingestion, EIS Validation, and Continuum Physics</h3>
+        <p>
+          All raw cycler and potentiostat exports (BioLogic <code>.mpr</code>, Arbin <code>.res</code>, Neware <code>.nda/.ndax</code>, Maccor, PEC, Ivium, Gamry, CH Instruments, BaSyTec, Novonix, ZView) pass through open-source Python ingestion adapters combining <strong><code>yadg</code></strong> (timezone-aware Unix timestamps, locale-aware parsing, unit tagging, automatic instrument uncertainty propagation into NetCDF DataTrees), <strong><code>cellpy</code> v2.2.1</strong> (JOSS 2024, MIT, <code>CellpyCell</code> containers with batch utilities, dQ/dV incremental capacity analysis, and OCV relaxation routines), <strong><code>galvani</code>/<code>galv</code></strong>, and <strong><code>ionworks-data</code></strong> (Polars DataFrames enforcing fixed column names, units, and current sign conventions)<sup class="cite"><a class="cite-link" href="#ref-7">[7]</a>,<a class="cite-link" href="#ref-31">[31]</a></sup>.
+        </p>
+        <p>
+          Normalized cycling time-series persist as immutable <strong>Battery Data Format (BDF)</strong> Parquet files (<code>*.bdf.parquet</code>, plus optional <code>.bdf.csv</code>) paired with <strong>BattINFO JSON-LD</strong> <code>metadata.json</code> manifests<sup class="cite"><a class="cite-link" href="#ref-31">[31]</a></sup>. Adopting the curation safeguards of RedoX Battery Hub (441 cataloged battery experiments, 434 with verified test-condition specifications), automated ingestion enforces <strong>curator-stop rules</strong>: parsers halt and alert a human reviewer whenever file-to-cell mapping is unclear, article and file cell counts disagree, current sign conventions cannot be determined, or column units are ambiguous—never silently guessing<sup class="cite"><a class="cite-link" href="#ref-31">[31]</a></sup>. For <strong>Electrochemical Impedance Spectroscopy (EIS)</strong>, <strong><code>impedance.py</code></strong> executes an enforced three-step workflow: (1) <strong>Lin-KK (Kramers–Kronig)</strong> linearity, stability, and causality checks rejecting drifting spectra prior to fitting; (2) non-linear least-squares fitting against equivalent circuits including Warburg, Gerischer, and <strong>Paasch–Micka–Gersdorf porous transmission-line models</strong> with parameter error bars and <code>.json</code> model serialization; and (3) automatic extraction of complex capacitance \(C'(\omega) = -\text{Im}(Z)/(\omega |Z|^2)\) and characteristic relaxation frequency at −45° phase angle<sup class="cite"><a class="cite-link" href="#ref-31">[31]</a>,<a class="cite-link" href="#ref-33">[33]</a></sup>. For cell-level continuum modeling, standardized BDF datasets interface directly with <strong><code>PyBaMM</code></strong> (Doyle–Fuller–Newman, Single Particle Model, plating, and SEI growth), <strong><code>PyBOP</code></strong> (parameter optimization wrapping PyBaMM), and <strong><code>PyBEP</code></strong> (electrode potential and stoichiometric range extraction from OCV data)<sup class="cite"><a class="cite-link" href="#ref-31">[31]</a></sup>.
+        </p>
+
+        <h3 id="sec-6-apps">Physics-Informed Validation Across Carbon Applications</h3>
+
+        <figure class="figure-card" id="fig-4">
+          <div class="figure-topbar">
+            <span class="figure-eyebrow">Figure 4 · Interactive Hard-Carbon Structure–Capacity Dashboard</span>
+            <div class="figure-tools">
+              <a class="tool-link" href="assets/charts/fig4-hard-carbon-scaling.html" target="_blank" rel="noopener noreferrer">Open Standalone ↗</a>
+              <a class="tool-link" href="data/benchmarks.json" download="carbon-benchmarks.json">Data JSON ⬇</a>
+            </div>
+          </div>
+          <iframe class="chart-frame" data-chart-id="fig4" src="assets/charts/fig4-hard-carbon-scaling.html" title="Closed-Pore Volume Sets Hard-Carbon Capacity Ceilings While Open Surface Area Penalizes ICE" style="height: 820px;" loading="lazy"></iframe>
+        </figure>
+
+        <h4>Hard Carbon Sodium-Ion Anodes</h4>
+        <p>
+          Because sodium storage in hard carbon remains actively debated across "insertion–adsorption", "adsorption–intercalation", and "adsorption–intercalation–closed-pore filling" models<sup class="cite"><a class="cite-link" href="#ref-22">[22]</a>,<a class="cite-link" href="#ref-32">[32]</a></sup>, the platform decomposes every galvanostatic curve into <strong>high-voltage sloping capacity (>0.1 V vs. Na<sup>+</sup>/Na)</strong> (surface/defect adsorption and disordered interlayer insertion, supporting fast kinetics) and <strong>low-voltage plateau capacity (<0.1 V vs. Na<sup>+</sup>/Na)</strong> (quasi-metallic Na clustering in closed pores, contributing up to 75% of total capacity)<sup class="cite"><a class="cite-link" href="#ref-22">[22]</a>,<a class="cite-link" href="#ref-32">[32]</a></sup>. Total reversible capacities of 350–500 mAh/g exceed the bulk-density closed-pore filling ceiling alone (306.7 mAh/g at 1.40 g/cm³) because high-voltage sloping storage adds ~65 mAh/g or more on top of closed-pore clustering<sup class="cite"><a class="cite-link" href="#ref-32">[32]</a></sup>. Simultaneously, empirical multi-precursor analyses show ~1–2 mAh/g of extra irreversible SEI loss per 1 m²/g of open SSA—explaining the sharp ICE divergence between low-SSA bamboo hard carbon (2.37 m²/g, 93.9% ICE) and higher-SSA red-yeast-rice hard carbon (38.9 m²/g, ~65% ICE)<sup class="cite"><a class="cite-link" href="#ref-32">[32]</a></sup>. Critically, <strong>two-electrode Na half-cells suffer substantial Na-metal counter-electrode polarization</strong>, particularly in carbonate/ester electrolytes relative to ethers, artificially truncating the 0 V plateau and distorting electrolyte kinetic rankings<sup class="cite"><a class="cite-link" href="#ref-32">[32]</a></sup>. The platform therefore requires explicit cell-architecture labels (<code>2E_half_cell</code>, <code>3E_reference</code>, <code>RHT_revised_half_cell</code>, <code>full_cell</code>), automatically detects the V-shaped Na-plating nucleation cusp below 0 V in Revised Half-Cell Tests (RHT) to establish true pre-plating capacity for ~5% anode-overcapacity full-cell balancing, and blocks models from pooling 2E half-cell and 3E/full-cell datasets without explicit protocol covariates<sup class="cite"><a class="cite-link" href="#ref-32">[32]</a></sup>.
+        </p>
+
+        <h4>Porous Carbon Supercapacitors</h4>
+        <p>
+          Directly implementing the reporting standards of Mathis, Gogotsi, and Simon (<em>Adv. Energy Mater.</em> 2019) and Gittins, Forse et al. (<em>J. Power Sources</em> 2023) eliminates three endemic reporting errors<sup class="cite"><a class="cite-link" href="#ref-33">[33]</a></sup>. First, in a symmetric two-electrode cell containing two identical electrodes of mass \(m_e\) and capacitance \(C_e\) in series, cell capacitance is \(C_{\text{cell}} = C_e/2\) over total active mass \(m_{\text{total}} = 2m_e\), so single-electrode specific capacitance relates to full-cell specific capacitance by \(C_{s,\text{elec}} = 4 C_{\text{cell}}/m_{\text{total}} = 4 C_{s,\text{cell}}\). Computing <em>both</em> metrics deterministically from raw current, voltage, and individually weighed electrode masses removes the ~4× bimodal split documented across 14 expert laboratories<sup class="cite"><a class="cite-link" href="#ref-33">[33]</a></sup>. Second, for non-linear pseudocapacitive or hybrid profiles, the engine rejects linear \(E = \frac{1}{2}CV^2\) formulas (which Mathis et al. showed can inflate energy density by two orders of magnitude when misapplied to battery-like plateaus), integrating \(E = \int I V(t)\,dt\) directly, recording whether ohmic iR drop was excluded from slope calculations, and flagging operating voltage windows where Coulombic efficiency drops below 99%<sup class="cite"><a class="cite-link" href="#ref-33">[33]</a></sup>. Third, because ultra-thin academic films (<0.1–1 mg/cm², such as 0.7 mg/cm² yielding 610 F/g) degrade steeply at commercial thicknesses, the platform enforces mandatory mass loading (mg/cm²), thickness (μm), and electrode density (g/cm³), displaying gravimetric (F/g), areal (mF/cm²), and volumetric (F/cm³) performance alongside commercial activated-carbon benchmarks (~10 mg/cm², ~100 F/g, ~70 F/cm³)<sup class="cite"><a class="cite-link" href="#ref-33">[33]</a></sup>.
+        </p>
+
+        <h4>Carbon and M–N–C Electrocatalysts (ORR, HER, CO<sub>2</sub>RR)</h4>
+        <p>
+          The electrocatalysis engine captures active-site microenvironments (M–N<sub>4</sub>, M–N<sub>3</sub>C, M–N<sub>2</sub>O<sub>2</sub>, dual-atom Fe<sub>2</sub>–N<sub>6</sub>–C, and p-block S/B/O/P co-dopants), hierarchical carbon-support porosity controlling mass transport, and reactor geometry (RDE, H-cell, flow cell)<sup class="cite"><a class="cite-link" href="#ref-34">[34]</a></sup>. Automated QA rules flag acidic HER measurements using platinum counter electrodes due to anodic Pt dissolution and redeposition onto carbon working electrodes, recommending isolated compartments or carbon counter electrodes (while logging acidic carbon-oxidation and CO-poisoning caveats)<sup class="cite"><a class="cite-link" href="#ref-34">[34]</a></sup>. Every LSV/CV record mandates explicit <strong>RHE calibration</strong> and <strong>EIS-measured solution resistance \(R_s\)</strong>, persisting both raw uncorrected and ohmic-compensated potentials in a centralized summary table modeled on DTU's FastCat autonomous catalyst HDF5 schema, alongside automated Koutecky–Levich electron transfer number (\(n\)), half-wave potential (\(E_{1/2}\)), limiting current density (\(J_L\)), Tafel slope, double-layer capacitance (\(C_{dl}\)), and CO<sub>2</sub>RR selectivity<sup class="cite"><a class="cite-link" href="#ref-34">[34]</a></sup>. Computational catalyst workflows link to <strong>Catalysis-Hub</strong> (158,724 DFT surface reactions across 147 publications) and <strong>Open Catalyst</strong> resources (<strong>OC20</strong>: 1.28M relaxations on metallic slabs; <strong>OC22</strong>: 62,331 relaxations on oxide electrocatalysts; and <strong>OC25</strong>)<sup class="cite"><a class="cite-link" href="#ref-34">[34]</a></sup>. Because OC20 and OC22 target metallic and oxide surfaces rather than disordered carbon supports, the platform curates dedicated M–N–C DFT-plus-experimental benchmark collections to support theory–experiment fusion<sup class="cite"><a class="cite-link" href="#ref-34">[34]</a></sup>.
+        </p>
+      </section>
+
+      <!-- SECTION 7 -->
+      <section class="report-section" id="sec-7">
+        <h2>7. Predictive AI, Leakage-Free Validation, Uncertainty Quantification, and Autonomous Discovery</h2>
+        <p>
+          Converting standardized multimodal carbon datasets into accelerated experimental campaigns demands matching surrogate architectures to small-data realities, enforcing leakage-proof cross-validation, calibrating distribution-free uncertainty, and gating multi-fidelity active learning by empirical cost and informativeness thresholds.
+        </p>
+
+        <figure class="figure-card" id="fig-5">
+          <div class="figure-topbar">
+            <span class="figure-eyebrow">Figure 5 · Closed-Loop Multi-Fidelity Discovery Illustration</span>
+            <div class="figure-tools">
+              <button class="tool-link" type="button" data-zoom-src="assets/images/fig5-closed-loop-discovery.svg" data-zoom-alt="Closed-Loop Multi-Fidelity Carbon Discovery with Leakage-Free Validation and Safety Gating">Zoom Fullscreen ⤢</button>
+              <a class="tool-link" href="assets/images/fig5-closed-loop-discovery.svg" download="fig5-closed-loop-discovery.svg">Download SVG ⬇</a>
+            </div>
+          </div>
+          <img class="figure-svg-img" src="assets/images/fig5-closed-loop-discovery.svg" alt="Closed-Loop Multi-Fidelity Carbon Discovery with Leakage-Free Validation and Safety Gating" />
+          <figcaption class="figure-caption">
+            <strong>Closed-Loop Multi-Fidelity Carbon Discovery with Leakage-Free Validation and Safety Gating.</strong> Autonomous and human-in-the-loop discovery loop for carbon materials. Candidate evaluations span four ascending fidelity tiers gated by cost and correlation checks, pass through mandatory group-disjoint and cluster-disjoint validation with conformal uncertainty safety maps, and route next-experiment proposals via a passive broker to simulation clusters, robotic platforms, or bench chemists.
+          </figcaption>
+        </figure>
+
+        <h3 id="sec-7-surrogates">Regime-Aware Surrogates and Multimodal Fusion</h3>
+        <p>
+          In small-to-medium tabular synthesis–property regimes (\(N \approx 50\text{–}10{,}000\)), Gradient Boosted Decision Trees (<strong>XGBoost, LightGBM, CatBoost</strong>) provide strong baselines—achieving \(R^2 = 0.854\) (RMSE 23.29 mAh/g) for capacity and \(R^2 = 0.868\) (RMSE 3.81%) for ICE across 350 biomass hard carbons<sup class="cite"><a class="cite-link" href="#ref-17">[17]</a></sup>, \(R^2 = 0.92\) across >400 N,O-doped porous carbons<sup class="cite"><a class="cite-link" href="#ref-33">[33]</a></sup>, and \(R^2 = 0.84\) (RMSE 0.66) on biomass CO<sub>2</sub> adsorption<sup class="cite"><a class="cite-link" href="#ref-35">[35]</a></sup>. Pairing GBDTs with <strong>TabPFN</strong> (<em>Nature</em>, January 2025)—a tabular foundation transformer pretrained on synthetic structural causal models that outputs full predictive probability distributions and caches training states for 300×–800× CPU inference speedups—improves small-data generalization and data augmentation on sparse carbon tables<sup class="cite"><a class="cite-link" href="#ref-17">[17]</a>,<a class="cite-link" href="#ref-35">[35]</a></sup>. By contrast, unconstrained neural MLPs readily overfit small experimental carbon datasets<sup class="cite"><a class="cite-link" href="#ref-17">[17]</a></sup>, while tree ensembles extrapolate poorly and can output physically impossible negative values (as shown in a leakage-free re-evaluation of PFAS adsorption on carbon where a GBDT produced six negative capacities)<sup class="cite"><a class="cite-link" href="#ref-36">[36]</a></sup>. Embedding <strong>physics-anchored residual architectures</strong> solves both limitations: either coupling known analytical scaling equations inside a Citrine-style hierarchical graphical model<sup class="cite"><a class="cite-link" href="#ref-9">[9]</a></sup>, or attaching a learnable linear skip connection from a physical heuristic—exemplified by the August 2026 hard-carbon residual MLP trained on 64 explicitly sodiated structures (whose explicit reference calculations carried a Monte Carlo standard deviation ≤ 3.98 mAh/g under 1 eV² energy variance) to screen all 13,096 structures in seconds per host<sup class="cite"><a class="cite-link" href="#ref-29">[29]</a></sup>—paired with explicit non-negativity and thermodynamic bounds.
+        </p>
+        <p>
+          Multimodal fusion linking 1D spectra, microscopy, frozen atomistic embeddings, and process tables offers richer structural context than single modalities, yet requires cautious engineering<sup class="cite"><a class="cite-link" href="#ref-29">[29]</a>,<a class="cite-link" href="#ref-35">[35]</a></sup>. On <strong>SpectraNet</strong> (241,194 experimental Raman and XRD spectra), tested spectral CNNs generalized weakly to unseen materials relative to reference-assisted peak matching (60–67% Recall@1, 82–90% Recall@10), and three general foundation models answered only 19 of 840 open-ended identifications correctly<sup class="cite"><a class="cite-link" href="#ref-35">[35]</a></sup>. Rather than deploying black-box end-to-end spectral CNNs, the platform should prioritize <strong>physics-informed multimodal bridges</strong>—combining calibrated spectral descriptors, elemental/synthesis priors, and modular graph-to-language/embedding projection layers modeled on <strong>MatterChat</strong> (<em>Nature Machine Intelligence</em>, April 2026)<sup class="cite"><a class="cite-link" href="#ref-35">[35]</a></sup>. Emerging multimodal flow-matching architectures such as <strong>MOSAIC</strong> (NeurIPS 2026, reported in a developer announcement by Lila Sciences to reach 88.8% molecular structure prediction from spectra) warrant monitoring once extended beyond discrete small molecules to disordered periodic solids<sup class="cite"><a class="cite-link" href="#ref-35">[35]</a></sup>.
+        </p>
+
+        <h3 id="sec-7-cv">Mandatory Four-Tier Leakage-Free Validation Ladder</h3>
+        <p>
+          Most early porous-carbon ML publications relied exclusively on random hold-out or random k-fold splits. On carbon datasets, random row splitting leaks identical precursor batches measured across multiple current densities, temperatures, or pressures into both training and test folds, producing inflated metrics that fail in the laboratory. Empirical audits quantify the severity of this leakage: study-level Group K-Fold lowered biochar model generalization to \(R^2 = 0.36\); Leave-One-Compound-Out re-evaluation of PFAS carbon adsorption exposed substantial, uneven accuracy drops (with PFOS hardest); and hierarchical kinetics validation confirmed that strong curve-interpolation models can fail completely when extrapolating to an unseen chemical species<sup class="cite"><a class="cite-link" href="#ref-36">[36]</a></sup>.
+        </p>
+        <p>
+          The platform's Model Registry integrates <strong><code>MatFold</code></strong> (saving deterministic JSON split manifests for reproducibility) and gates model promotion on all four validation tiers with <strong>strict in-fold preprocessing</strong> (fitting scalers, imputers, PCA, batch corrections, and feature filters exclusively inside each training fold)<sup class="cite"><a class="cite-link" href="#ref-36">[36]</a></sup>.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Validation Tier</th>
+                <th>Splitting Protocol & Grouping Key</th>
+                <th>Generalization Capability Measured</th>
+                <th>Mandatory Diagnostic Checks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Tier 1: Interpolation</strong></td>
+                <td>Repeated Stratified 5-Fold CV<sup class="cite"><a class="cite-link" href="#ref-36">[36]</a></sup></td>
+                <td>Within-distribution interpolation across dense parameter sweeps</td>
+                <td>Baseline upper bound only; never accept alone for discovery decisions.</td>
+              </tr>
+              <tr>
+                <td><strong>Tier 2: Sample/Batch-Disjoint</strong></td>
+                <td>Group K-Fold grouped by <code>synthesis_batch_id</code> & <code>electrode_id</code><sup class="cite"><a class="cite-link" href="#ref-36">[36]</a></sup></td>
+                <td>Transfer to newly synthesized batches without multi-C-rate or multi-temperature leakage</td>
+                <td>Guarantees zero rate or time-series points from a test electrode enter training.</td>
+              </tr>
+              <tr>
+                <td><strong>Tier 3: Study/Lab-Disjoint</strong></td>
+                <td>Leave-One-Paper-Out / Leave-One-Lab-Out<sup class="cite"><a class="cite-link" href="#ref-36">[36]</a></sup></td>
+                <td>Cross-laboratory transfer across instruments and operators</td>
+                <td>Run a <strong>batch-only baseline</strong> (one-hot lab/paper ID alone) to expose study–label confounding<sup class="cite"><a class="cite-link" href="#ref-36">[36]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>Tier 4: Extrapolation</strong></td>
+                <td><strong>LOCO-CV</strong> (kernelized k-means clustering on precursor/SOAP/pore descriptors via <code>MatFold</code>) & Leave-One-Precursor-Class-Out<sup class="cite"><a class="cite-link" href="#ref-36">[36]</a></sup></td>
+                <td>Discovery transfer to novel feedstocks or unexplored pore topologies</td>
+                <td>Flag negative fold \(R^2\) clusters as unsafe extrapolation regimes; pair out-of-fold <strong>SHAP</strong> with systematic feature ablation<sup class="cite"><a class="cite-link" href="#ref-36">[36]</a></sup>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="sec-7-uq">Conformal Uncertainty Quantification and Latent Safety Maps</h3>
+        <p>
+          Heuristic uncertainty bounds (Gaussian Process variance under model misspecification, ensemble spread, or Monte Carlo dropout) lack finite-sample coverage guarantees<sup class="cite"><a class="cite-link" href="#ref-37">[37]</a></sup>, and even <strong>TabPFN emits invalid uncertainty estimates when inputs contain missing values</strong><sup class="cite"><a class="cite-link" href="#ref-35">[35]</a></sup>. Every predictive surrogate in the platform is therefore wrapped in <strong>distribution-free Conformal Prediction</strong> via <strong><code>MAPIE</code></strong> (Split CP, Jackknife+, CV+, weighted CP for covariate shift, and missingness-aware <code>CP-MDA-exact</code> / Mask-Conditional CP for sparse carbon tables)<sup class="cite"><a class="cite-link" href="#ref-35">[35]</a>,<a class="cite-link" href="#ref-37">[37]</a></sup>. Calibrated intervals \([L_i, U_i]\) guarantee marginal finite-sample coverage \(1 - \alpha\), audited continuously on held-out folds via empirical coverage:
+        </p>
+        <div class="math-block">$$\hat{c} = \frac{1}{N_{\text{test}}} \sum_{i=1}^{N_{\text{test}}} \mathbf{1}\{L_i \le y_i \le U_i\}$$</div>
+        <p>
+          and Average Calibration Deviation (ACD)<sup class="cite"><a class="cite-link" href="#ref-37">[37]</a></sup>. Alongside scalar intervals, the platform generates <strong>latent-space safety maps</strong> over the porous-material representation manifold (validated across experimental carbons and MOFs) to flag sparse neighborhoods and target-property discontinuities for prediction rejection or mandatory human-expert review before committing synthesis budget<sup class="cite"><a class="cite-link" href="#ref-37">[37]</a></sup>.
+        </p>
+
+        <h3 id="sec-7-mfbo">Multi-Objective, Multi-Fidelity Bayesian Optimization and SDL Brokering</h3>
+        <p>
+          Optimizing carbon electrodes is a constrained, mixed-variable, multi-objective problem balancing reversible capacity, ICE, rate capability, volumetric energy density, synthesis energy, and cost across categorical precursors/activators/electrolytes and continuous thermal profiles<sup class="cite"><a class="cite-link" href="#ref-16">[16]</a>,<a class="cite-link" href="#ref-32">[32]</a>,<a class="cite-link" href="#ref-38">[38]</a></sup>. The decision engine exposes a pluggable optimization backend: <strong>BayBE</strong> (Merck KGaA's open-source Bayesian Back End) serves as the default low-to-no-data planner, leveraging chemical and custom categorical encodings, transfer-learning BO across historical campaigns, and early stopping—achieving ≥50% reductions in experimental count, cost, and time versus default BO in published chemical benchmark case studies<sup class="cite"><a class="cite-link" href="#ref-38">[38]</a></sup>. For noisy, batched, constrained Pareto-front discovery, <strong>BoTorch / BoFire</strong> (BASF-co-developed constrained DoE + BO) supplies <strong>q-Noisy Expected Hypervolume Improvement (<code>qNEHVI-BO</code>)</strong> and <strong>Evolution-Guided BO (<code>EGBO</code>)</strong><sup class="cite"><a class="cite-link" href="#ref-37">[37]</a>,<a class="cite-link" href="#ref-38">[38]</a></sup>, augmented with Conformal BayesOpt to prevent overconfident steps under surrogate misspecification<sup class="cite"><a class="cite-link" href="#ref-37">[37]</a></sup>.
+        </p>
+        <p>
+          Because carbon R&D combines rapid proxies with slow full-cell cycling, <strong>Multi-Fidelity Bayesian Optimization (MFBO)</strong>—relating fidelities via \(f_{\text{high}}(x) = \rho_{\text{scale}} f_{\text{low}}(x) + \delta(x)\) or factorized kernels \(k((x, l), (x', l')) = k_I(x, x') \cdot k_{IS}(l, l')\) and maximizing cost-weighted acquisition \(\text{acqf}(x, l) = \text{acqf}(x) \cdot \text{cost}(l)^{-1}\)—can substantially reduce experimental spend<sup class="cite"><a class="cite-link" href="#ref-38">[38]</a></sup>. However, Sabanza-Gil, Schwaller, and Roch (<em>Nature Computational Science</em>, July 2025) demonstrated that <strong>indiscriminate MFBO degrades performance below single-fidelity BO</strong>, producing negative cost discounts (\(\Delta = -0.07\) to \(-0.11\) on synthetic benchmarks) when low-fidelity sources have cost ratio \(\rho = 0.5\) and informativeness \(R^2 < 0.75\)<sup class="cite"><a class="cite-link" href="#ref-38">[38]</a></sup>. The platform therefore enforces an automated <strong>MFBO Pre-Flight Gate</strong> spending ~10% of campaign budget on Latin-hypercube paired pilots<sup class="cite"><a class="cite-link" href="#ref-38">[38]</a></sup>:
+        </p>
+        <ol>
+          <li><strong>Cost Ratio Gate:</strong> Verify \(\rho = \text{cost}_{\text{LF}} / \text{cost}_{\text{HF}} < 0.1\text{–}0.2\) (reject MFBO if \(\rho > 0.5\)).</li>
+          <li><strong>Informativeness Gate:</strong> Verify linear correlation \(R^2 > 0.75\text{–}0.80\) between LF proxy and HF target across pilot pairs.</li>
+        </ol>
+        <p>
+          In hard-carbon SIB discovery, a four-level ladder—<em>Level 0</em> (RAFFLE/MACE void surrogate: seconds), <em>Level 1</em> (rapid pyrolysis + Raman \(\Gamma_G\) + He pycnometry/SAXS closed-pore proxy: hours), <em>Level 2</em> (3-cycle RHT coin half-cell: ~2 days), and <em>Level 3</em> (long-cycle pouch full-cell: weeks)—readily satisfies \(\rho < 0.1\) between tiers, activating MFBO strictly on adjacent pairs verified to pass \(R^2 > 0.75\).
+        </p>
+        <p>
+          To execute closed-loop campaigns across distributed HPC clusters, automated robotic stations, and human synthesis benches without brittle point-to-point scripts, the platform deploys <strong>FINALES</strong> (Fast Intention Agnostic Learning Server, BIG-MAP / Battery 2030+) as an asynchronous, append-only broker<sup class="cite"><a class="cite-link" href="#ref-39">[39]</a></sup>. Every HPC cluster, human laboratory, robotic cell assembler (exemplified by Empa's <strong>Aurora</strong> platform automating electrolyte formulation, coin-cell assembly, and cycling across >1,200 channels integrated with AiiDA<sup class="cite"><a class="cite-link" href="#ref-10">[10]</a></sup>), and automated CVD/Raman reactor (orchestrated locally via <strong>ARES OS 2.0</strong> over gRPC/protobuf<sup class="cite"><a class="cite-link" href="#ref-39">[39]</a></sup> and <strong>SiLA 2</strong> drivers<sup class="cite"><a class="cite-link" href="#ref-15">[15]</a></sup>) registers as a UUID-authenticated tenant exchanging Pydantic-validated requests and BattINFO JSON-LD results<sup class="cite"><a class="cite-link" href="#ref-39">[39]</a></sup>. Because FINALES is passive and state-agnostic, human bench chemists can fulfill multi-hour furnace runs asynchronously alongside robotic electrolyte dosing and cycling within the same unified active-learning loop<sup class="cite"><a class="cite-link" href="#ref-39">[39]</a></sup>.
+        </p>
+      </section>
+
+      <!-- SECTION 8 -->
+      <section class="report-section" id="sec-8">
+        <h2>8. Multi-Tenant Governance, IP Protection, Regulatory Readiness, and Phased Delivery Roadmap</h2>
+
+        <h3 id="sec-8-governance">Multi-Tenant Access Control, Auditability, and Cross-Company Collaboration</h3>
+        <p>
+          Pure Role-Based Access Control (RBAC) suffers role explosion across overlapping consortia, customer projects, and publication embargoes, whereas pure complex Attribute-Based Access Control (ABAC) imposes substantial query latency—an illustrative data-engineering benchmark on Snowflake row-level security reports +39% to +98% query overhead for ABAC versus +6% for static RBAC, with <strong>Hybrid RBAC + ABAC</strong> reaching a practical middle ground near +36% overhead and moderate maintenance effort<sup class="cite"><a class="cite-link" href="#ref-40">[40]</a></sup>. The platform assigns organizational roles via RBAC (Principal Investigator, Bench Scientist, Instrument Technician, Data Steward, QA Auditor) while enforcing row- and graph-level policies via ABAC attributes (<code>tenant_id</code>, <code>project_id</code>, <code>ip_tier</code>, <code>embargo_release_date</code>, <code>export_control_flag</code>) backed by <strong>ISO 27001</strong>-aligned per-tenant encryption<sup class="cite"><a class="cite-link" href="#ref-9">[9]</a>,<a class="cite-link" href="#ref-40">[40]</a></sup>. For industrial QC and patent defense, enforce immutable <strong>ALCOA+</strong> audit trails logging <em>who, what, when (synchronized clock), before/after values, and reason for change</em> across every synthesis edit, spectral re-fit, and spec revision, paired with permanently linked two-factor electronic signatures (<strong>21 CFR Part 11 / EU Annex 11</strong>) and <strong>RFC 3161 cryptographic timestamping</strong> (available natively in eLabFTW) to substantiate dates of invention<sup class="cite"><a class="cite-link" href="#ref-8">[8]</a>,<a class="cite-link" href="#ref-40">[40]</a></sup>.
+        </p>
+        <p>
+          For multi-party industrial consortia, adopt the Battery Data Genome's <strong>Sharing Principle</strong>: standardize on common open schemas (GEMD, BDF, NeXus, BattINFO) without forcing competitors to expose proprietary recipes<sup class="cite"><a class="cite-link" href="#ref-40">[40]</a></sup>. When partners wish to co-train shared predictive models across confidential carbon datasets, <strong>hardware-attested Confidential Computing clean rooms (Trusted Execution Environments — TEEs such as Intel SGX / AMD SEV)</strong> offer a more practical path than standalone <strong>Federated Learning (FL)</strong>, <strong>Secure Multi-Party Computation (SMPC)</strong>, or <strong>Fully Homomorphic Encryption (FHE)</strong><sup class="cite"><a class="cite-link" href="#ref-40">[40]</a></sup>. An IDC industry survey hosted by the Confidential Computing Consortium (July 2025) reported that <strong>55.0% of surveyed organizations would not consider standalone FL</strong> due to data heterogeneity, model drift, privacy-leakage risks, and tooling complexity<sup class="cite"><a class="cite-link" href="#ref-40">[40]</a></sup>. Conversely, SMPC incurs 100–1000× communication overhead on deep networks and FHE can require weeks to train a simple 3-layer network, whereas TEE-backed Confidential Computing runs standard Python ML stacks unmodified while cryptographically blocking even the cloud host from inspecting partner data in use<sup class="cite"><a class="cite-link" href="#ref-40">[40]</a></sup>.
+        </p>
+
+        <h3 id="sec-8-passport">Built-In EU Battery Passport Readiness (Mandatory February 18, 2027)</h3>
+        <p>
+          Under <strong>Regulation (EU) 2023/1542</strong> (and Commission Implementing Regulation (EU) 2026/1778 for the Digital Product Passport registry), every electric-vehicle (EV), light-means-of-transport (LMT), and >2 kWh industrial battery placed on the EU market must carry a QR-linked digital <strong>Battery Passport</strong> starting <strong>February 18, 2027</strong><sup class="cite"><a class="cite-link" href="#ref-41">[41]</a></sup>. Because retrofitting upstream primary data after cell commercialization is costly and slow, the platform schema natively captures four Annex XIII passport modules from the first bench run<sup class="cite"><a class="cite-link" href="#ref-41">[41]</a></sup>:
+        </p>
+        <ol>
+          <li><strong>Unique Identity and Tiered Anode Composition:</strong> Mint ISO/IEC 15459-compatible persistent identifiers linked to BattINFO JSON-LD records detailing anode carbon type (natural graphite, synthetic graphite, hard carbon, Si/C composite), binders, and additives, enforcing Article 77(2) tiered access (public sustainability summary versus restricted detailed composition for market surveillance authorities, notified bodies, and legitimate-interest recyclers)<sup class="cite"><a class="cite-link" href="#ref-41">[41]</a></sup>.</li>
+          <li><strong>Primary-Data Carbon Footprint (kg CO<sub>2</sub>e/kWh over Service Life):</strong> Article 7 rolls out staged declarations (starting February 2025 for EVs and later for industrial/LMT categories), comparative performance classes, and binding maximum emission thresholds excluding non-compliant batteries from the EU market. Because high-temperature carbonization (1000–1600 °C), graphitization, and electrode drying are energy-intensive—and carbon offsets cannot reduce the declared figure—the <code>Process Run</code> schema automatically logs furnace kWh/kg, regional grid intensity, precursor transport, and biochar/biomass LCA metrics<sup class="cite"><a class="cite-link" href="#ref-41">[41]</a></sup>.</li>
+          <li><strong>Natural-Graphite Supply-Chain Due Diligence:</strong> Regulation (EU) 2023/1542 mandates third-party-verified environmental and social due diligence explicitly covering <strong>natural graphite</strong> alongside lithium, cobalt, and nickel (with statutory timelines amended under Regulation (EU) 2025/1561 and third-party verification tracked toward August 2027 in compliance guides). Attaching upstream mine/precursor provenance and audit records as GEMD <code>Ingredient</code> metadata preserves underlying derivation evidence rather than relying on bare supplier certificates<sup class="cite"><a class="cite-link" href="#ref-41">[41]</a></sup>.</li>
+          <li><strong>Performance, Durability, and State-of-Health Linkage:</strong> Export rated capacity, capacity fade (%), power and power fade, internal resistance and resistance increase (%), round-trip energy efficiency fade (%), and expected cycle/calendar lifetime directly from standardized BDF cycling records into the passport JSON-LD payload<sup class="cite"><a class="cite-link" href="#ref-31">[31]</a>,<a class="cite-link" href="#ref-41">[41]</a></sup>.</li>
+        </ol>
+
+        <h3 id="sec-8-roadmap">Phased 18-Month Implementation Roadmap and Risk Mitigations</h3>
+        <p>Attempting to deploy all five platform layers simultaneously stalls researcher adoption. Execute a four-phase rollout governed by concrete engineering exit gates:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Phase & Horizon</th>
+                <th>Core Deliverables & Open-Source Stack</th>
+                <th>Target Team Profile</th>
+                <th>Recommended Exit Gates</th>
+                <th>Top Risk & Concrete Mitigation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Phase 1: Bench Capture & Core Lineage</strong><br /><em>(Months 1–3)</em></td>
+                <td>Deploy self-hosted <strong><code>datalab</code></strong> (Terraform/OpenTofu, Ansible, Borg, Grafana) + <strong>MongoDB / SQL</strong>; codify carbon <strong>GEMD Pydantic schemas</strong> (precursor/ash, pyrolysis profile, electrode loading); optional <strong>eLabFTW</strong> <code>.eln</code> bridge; QR sample IDs (<code>purl</code>).</td>
+                <td>1 Platform Architect, 1 Backend/DevOps Eng, 1 Carbon Domain Lead</td>
+                <td>100% of active lab synthesis batches and coin cells logged without manual CSV reformatting; <5 min bench logging time; automated encrypted offsite backups verified.</td>
+                <td><em>Risk:</em> Scientist abandonment due to rigid forms.<br /><em>Mitigation:</em> Keep bench schemas lightweight (<code>datalab</code> pattern) with direct raw-file parsers and free-text fields<sup class="cite"><a class="cite-link" href="#ref-7">[7]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>Phase 2: Physics Guardrails & FAIR Warehouse</strong><br /><em>(Months 4–8)</em></td>
+                <td>Deploy <strong>NOMAD 2.0 Oasis</strong> + <strong><code>pynxtools</code></strong> (<code>NXxps</code>, <code>NXraman</code>, <code>NXem</code>, <code>NXsas</code>) + <strong>Neo4j / Oxigraph</strong> KG; automate <strong><code>pyGAPS</code>/BETSI</strong> (AIF), <strong><code>ramanchada2</code>/<code>RamanSPy</code></strong>, <strong><code>KherveFitting</code></strong>, <strong><code>OctCarb</code></strong>, <strong><code>cellpy</code>/BDF Parquet</strong>, <strong><code>impedance.py</code></strong> (Lin-KK); launch <strong>MinerU/Docling + ChatExtract</strong> literature pipeline with curator queue.</td>
+                <td>Add 1 Characterization Data Eng, 1 Electrochemistry Software Eng</td>
+                <td>Zero unvalidated BET/Raman/XPS/supercapacitor metrics entering analytics DB; 100% of raw cycler runs passing BDF + curator-stop checks; ≥90% audited precision on literature seed table.</td>
+                <td><em>Risk:</em> Vendor format drift breaking parsers.<br /><em>Mitigation:</em> Pin parser CI tests against golden raw files from every lab instrument; archive immutable raw binaries with SHA-256 hashes<sup class="cite"><a class="cite-link" href="#ref-31">[31]</a>,<a class="cite-link" href="#ref-36">[36]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>Phase 3: Atomistic Digital Twins & Leakage-Free ML</strong><br /><em>(Months 9–14)</em></td>
+                <td>Stand up <strong><code>Jobflow</code>/<code>atomate2</code></strong> (or <code>AiiDA</code>) HPC pipelines running <strong>NEP/ACE</strong> (pure C) and <strong>MACE-MH-1-OMAT / ORB-v3</strong> (heteroatoms) + <strong>MD-HRMC / RAFFLE</strong>; compute <strong>SOAP, Persistent Homology, PoreBlazer/Zeo++</strong>; embed <strong>Chemiscope 1.0</strong>; deploy <strong>TabPFN/GBDT + <code>MatFold</code> 4-tier CV + <code>MAPIE</code> conformal UQ + latent safety maps</strong>.</td>
+                <td>Add 1 Computational Materials Scientist, 1 ML Engineer</td>
+                <td>Automated MLIP PES-hole/force-variance monitor active with DFT replay fine-tuning; 100% of registered ML models reporting all 4 <code>MatFold</code> CV tiers with empirical conformal coverage within ±3% of \(1 - \alpha\).</td>
+                <td><em>Risk:</em> Over-optimistic ML models misleading synthesis teams.<br /><em>Mitigation:</em> Enforce Model Registry CI gate blocking deployment without Leave-One-Lab-Out / LOCO-CV scores and OOD rejection rules<sup class="cite"><a class="cite-link" href="#ref-36">[36]</a>,<a class="cite-link" href="#ref-37">[37]</a></sup>.</td>
+              </tr>
+              <tr>
+                <td><strong>Phase 4: Multi-Fidelity BO, SDLs & Enterprise Governance</strong><br /><em>(Months 15–18)</em></td>
+                <td>Integrate <strong>BayBE + BoTorch (<code>qNEHVI-BO</code>)</strong> gated by pilot \(\rho < 0.2\) & \(R^2 > 0.75\) MFBO checks; deploy <strong>FINALES</strong> broker linking HPC, human benches, and <strong>Aurora / ARES OS 2.0 / SiLA 2</strong> hardware; finalize <strong>Hybrid RBAC+ABAC</strong>, <strong>Part 11 audit trails</strong>, <strong>TEE clean-room</strong> consortium pilot, and <strong>EU Battery Passport JSON-LD</strong> exporter.</td>
+                <td>Full cross-functional platform team + QA/Security Lead</td>
+                <td>End-to-end closed-loop campaign demonstrating ≥30–50% iteration reduction vs. heuristic DoE; third-party security/audit review passed; valid BattINFO/Battery Passport export verified against Regulation (EU) 2023/1542 Annex XIII<sup class="cite"><a class="cite-link" href="#ref-38">[38]</a>,<a class="cite-link" href="#ref-41">[41]</a></sup>.</td>
+                <td><em>Risk:</em> Orchestrator lock-in (post-2026 Prefect–Dagster consolidation) or wasted MFBO budget on weak proxies.<br /><em>Mitigation:</em> Maintain thin CLI-portable pipelines<sup class="cite"><a class="cite-link" href="#ref-15">[15]</a></sup> and enforce strict MFBO pre-flight \(R^2/\rho\) gating<sup class="cite"><a class="cite-link" href="#ref-38">[38]</a></sup>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REFERENCES -->
+      <section class="report-section" id="references">
+        <div class="ref-header-row">
+          <h2 style="margin:0;border:none;padding:0;">References & Standards</h2>
+          <input type="search" id="refSearch" class="ref-search" placeholder="Search references, authors, tools..." aria-label="Search references" />
+        </div>
+        <ol class="references-list" id="referencesList">
+          <li id="ref-1"><div><strong>The Materials Project</strong> (v2026.10). Next-Gen Portal, Database Changelog (271,325 materials; 117k GNoME r²SCAN entries), MPContribs, and <code>emmet</code>. <span class="ref-links"><a href="https://next-gen.materialsproject.org/" target="_blank" rel="noopener noreferrer">Portal</a> <a href="https://docs.materialsproject.org/changes/database-versions" target="_blank" rel="noopener noreferrer">Changelog</a> <a href="https://docs.materialsproject.org/services/mpcontribs" target="_blank" rel="noopener noreferrer">MPContribs</a></span></div></li>
+          <li id="ref-2"><div><strong>OPTIMADE Consortium (Evans et al., 2024; Spec v1.3.0).</strong> Developments and applications of the OPTIMADE API for materials discovery, design, and data exchange. <em>Digital Discovery</em>, 3(8). <span class="ref-links"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11305395/" target="_blank" rel="noopener noreferrer">PMC Paper</a> <a href="https://www.optimade.org/specification/latest/" target="_blank" rel="noopener noreferrer">Spec v1.3.0</a></span></div></li>
+          <li id="ref-3"><div><strong>SACADA — Samara Carbon Allotrope Database.</strong> Hoffmann, Proserpio, Blatov et al. Three-periodic crystalline carbon nets computed at VASP PBEsol level. <span class="ref-links"><a href="https://www.sacada.info/" target="_blank" rel="noopener noreferrer">Database</a> <a href="https://link.aps.org/doi/10.1103/PhysRevB.97.014104" target="_blank" rel="noopener noreferrer">PRB Benchmark</a></span></div></li>
+          <li id="ref-4"><div><strong>Materials Data Infrastructure Challenges (2022).</strong> Multiscale heterogeneity, processing history dependence, and uncertainty propagation in materials data ecosystems. <span class="ref-links"><a href="https://arxiv.org/html/2210.07929v1" target="_blank" rel="noopener noreferrer">arXiv:2210.07929</a></span></div></li>
+          <li id="ref-5"><div><strong>NOMAD 2.0 & FAIRmat Consortium (Oct 2026).</strong> Open-source research data platform, Metainfo schema, NORTH containerized tools, and third-party ELN integrations. <span class="ref-links"><a href="https://www.fair-di.eu/fair-di/news-fair-di?ctx=NOMAD-LAB" target="_blank" rel="noopener noreferrer">FAIR-DI News</a> <a href="https://docs.nomad-lab.eu/1.4.3/howto/manage/gui/eln.html" target="_blank" rel="noopener noreferrer">ELN Docs</a></span></div></li>
+          <li id="ref-6"><div><strong>Shabih, S., Pielsticker, L., Dobener, F., Kühbach, M., et al. (2026).</strong> <code>pynxtools</code>: A Python framework for generating and validating NeXus files in experimental data workflows. <em>JOSS</em>, 11(126), 10691; certified NXDL v2025.11 definitions & <code>pynxtools-em</code>. <span class="ref-links"><a href="https://joss.theoj.org/papers/10.21105/joss.10691" target="_blank" rel="noopener noreferrer">JOSS</a> <a href="https://pure.mpg.de/rest/items/item_3746682_1/component/file_3746683/content" target="_blank" rel="noopener noreferrer">NeXus Workflow PDF</a> <a href="https://github.com/FAIRmat-NFDI/pynxtools-em" target="_blank" rel="noopener noreferrer">pynxtools-em</a></span></div></li>
+          <li id="ref-7"><div><strong>Evans, M. L., Bocarsly, J. D., Charmes, B., Smith, B. E., Rignanese, G.-M., Waroquiers, D., & Grey, C. P. (2026).</strong> <code>datalab</code>: federated data management infrastructure for materials chemistry and beyond. <em>JOSS</em>, 11(126), 10652. <span class="ref-links"><a href="https://github.com/datalab-org/datalab" target="_blank" rel="noopener noreferrer">GitHub</a> <a href="https://chemrxiv.org/doi/pdf/10.26434/chemrxiv.15001945" target="_blank" rel="noopener noreferrer">ChemRxiv PDF</a></span></div></li>
+          <li id="ref-8"><div><strong>The ELN Consortium, eLabFTW & Chemotion (2026).</strong> Zipped RO-Crate JSON-LD <code>.eln</code> archive specification, RFC 3161 timestamping, and materials-chemistry ELN adoption survey. <span class="ref-links"><a href="https://the.elnconsortium.org/specification/" target="_blank" rel="noopener noreferrer">.eln Spec</a> <a href="https://www.researchobject.org/ro-crate/eln" target="_blank" rel="noopener noreferrer">RO-Crate</a> <a href="https://teselagen.com/blog/best-electronic-lab-notebook-2026" target="_blank" rel="noopener noreferrer">ELN Comparison</a> <a href="https://riojournal.com/article/177037/" target="_blank" rel="noopener noreferrer">RIO Survey</a></span></div></li>
+          <li id="ref-9"><div><strong>Citrine Informatics.</strong> Graphical Expression of Materials Data (GEMD): Template–Spec–Run process graph, distributional uncertainty, and hierarchical domain-knowledge modeling. <span class="ref-links"><a href="https://citrineinformatics.github.io/gemd-docs/high-level-overview/" target="_blank" rel="noopener noreferrer">GEMD Docs</a> <a href="https://www.researchgate.net/publication/410931419_Citrine_Informatics_Chemical_Materials_Development_Platform" target="_blank" rel="noopener noreferrer">Platform Paper</a> <a href="https://citrine.io/wp-content/uploads/2021/01/White-Paper-Domain-Knowledge-Integration.pdf" target="_blank" rel="noopener noreferrer">White Paper</a></span></div></li>
+          <li id="ref-10"><div><strong>AiiDA, Materials Cloud & Empa Aurora.</strong> Kraus, P., Battaglia, C., Pizzi, G., et al. (2024). A bridge between trust and control: Computational workflows meet automated battery cycling. <em>J. Mater. Chem. A</em>. <span class="ref-links"><a href="https://www.materialscloud.org/" target="_blank" rel="noopener noreferrer">Materials Cloud</a> <a href="https://www.big-map.eu/dissemination/publications" target="_blank" rel="noopener noreferrer">BIG-MAP Pubs</a> <a href="https://github.com/yetiswang/sdl-map" target="_blank" rel="noopener noreferrer">Aurora SDL</a></span></div></li>
+          <li id="ref-11"><div><strong>EMMO & CHAMEO v1.0.0 Ontologies (2025).</strong> Elementary Multiperspective Material Ontology (OWL 2 DL) and Characterisation Methodology Domain Ontology underlying CWA 17815:2025. <span class="ref-links"><a href="https://www.semanticpartners.com/learn/what-is-emmo" target="_blank" rel="noopener noreferrer">EMMO Guide</a> <a href="https://materialsmodelling.com/chameo-release-v1-0-0/" target="_blank" rel="noopener noreferrer">CHAMEO v1.0.0</a> <a href="https://emmo-repo.github.io/domain-characterisation-methodology/chameo.html" target="_blank" rel="noopener noreferrer">CHAMEO Docs</a> <a href="https://zenodo.org/records/17159739" target="_blank" rel="noopener noreferrer">Zenodo</a></span></div></li>
+          <li id="ref-12"><div><strong>BattINFO, EMMO Domain-Battery & Battery 2030+ Roadmap (4th Ed., Oct 2025).</strong> Operational Pydantic/JSON-Schema authoring surface compiling to EMMO-aligned JSON-LD and Kadi4Mat FAIR workflows. <span class="ref-links"><a href="https://github.com/BIG-MAP/BattINFO" target="_blank" rel="noopener noreferrer">BattINFO GitHub</a> <a href="https://emmo-repo.github.io/domain-battery/" target="_blank" rel="noopener noreferrer">Domain-Battery</a> <a href="https://battery2030.eu/wp-content/uploads/2025/11/Deliverable-2.2_Roadmap_4th-edition_final_-2025.10.31.pdf" target="_blank" rel="noopener noreferrer">Roadmap PDF</a></span></div></li>
+          <li id="ref-13"><div><strong>Schilling, M., et al. (2026) & MaterialDigital Initiative.</strong> Platform MaterialDigital Core Ontology (PMDco v3.0, aligned to BFO ISO/IEC 21838-2:2021) and EMMO vs. PROV-O query benchmarks. <span class="ref-links"><a href="https://materialdigital.github.io/core-ontology/docs/intro.html" target="_blank" rel="noopener noreferrer">PMDco Docs</a> <a href="https://opus4.kobv.de/opus4-bam/files/66753/AEM_2026_Schilling_Semantic_Modeling_in_MSE_with_PMDco.pdf" target="_blank" rel="noopener noreferrer">AEM 2026 PDF</a> <a href="https://www.material-digital.de/special_issue/" target="_blank" rel="noopener noreferrer">Special Issue</a></span></div></li>
+          <li id="ref-14"><div><strong>Polyglot Scientific Storage & Graph Databases (2026).</strong> HDF5 vs. Zarr v3 vs. Apache Parquet comparisons; Neo4j property graph / GraphRAG vs. Oxigraph RDF quad store and versioned graph modeling. <span class="ref-links"><a href="https://casrai.org/compare/hdf5-vs-zarr-vs-parquet" target="_blank" rel="noopener noreferrer">CASRAI Storage</a> <a href="https://gdb-engines.com/compare/neo4j-vs-oxigraph/" target="_blank" rel="noopener noreferrer">Neo4j vs Oxigraph</a> <a href="https://www.knowledgegraphnavigator.com/build/graph-databases/" target="_blank" rel="noopener noreferrer">KG Engines</a> <a href="https://hydradb.com/blog/graph-databases" target="_blank" rel="noopener noreferrer">Graph History</a></span></div></li>
+          <li id="ref-15"><div><strong>Workflow Orchestration: Jobflow, <code>atomate2</code>, Prefect/Dagster (2026) & SiLA 2.</strong> Rosen et al. (2024), <em>JOSS</em> 9(93):5995; Prefect acquisition of Dagster Labs (July 13, 2026) and thin-orchestrator portability; SiLA 2 instrument drivers. <span class="ref-links"><a href="https://www.theoj.org/joss-papers/joss.05995/10.21105.joss.05995.pdf" target="_blank" rel="noopener noreferrer">Jobflow JOSS</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12210224/" target="_blank" rel="noopener noreferrer">atomate2</a> <a href="https://dagster.io/prefect" target="_blank" rel="noopener noreferrer">Prefect–Dagster</a> <a href="https://dataworkers.io/resources/prefect-acquires-dagster-orchestrator-choice/" target="_blank" rel="noopener noreferrer">Thin ETL</a> <a href="https://matthieu-croissant.medium.com/sila-2-hands-on-bringing-automation-to-the-laboratory-dacc12df7152" target="_blank" rel="noopener noreferrer">SiLA 2</a></span></div></li>
+          <li id="ref-16"><div><strong>Biomass Hard Carbon Precursor, Ash & Thermal Conversion Studies (2023–2026).</strong> Lignocellulosic ratios, mineral ash catalysis, residence-time graphitization, and precarbonization of bamboo HC (Bai et al., <em>Materials</em> 19(8), 1538). <span class="ref-links"><a href="https://www.mdpi.com/1996-1944/19/22/4842" target="_blank" rel="noopener noreferrer">Materials Review</a> <a href="https://pubs.rsc.org/ra/article/16/52/72523/1383105/Biomass-to-hard-carbon-for-sodium-ion-batteries" target="_blank" rel="noopener noreferrer">RSC Adv. Ash</a> <a href="https://www.mdpi.com/1996-1944/19/8/1538" target="_blank" rel="noopener noreferrer">Bai 2026</a></span></div></li>
+          <li id="ref-17"><div><strong>Machine Learning for Biomass Hard Carbons & Porous Carbons (2025).</strong> Data-augmented hard carbon ML (350 entries, TabPFN/XGBoost); Owusu et al., <em>RSC Sustainability</em> 3(7):3133; Minakshi et al., <em>ChemPlusChem</em> 90(10):e202500342; porous carbon electrode survey. <span class="ref-links"><a href="https://www.researchgate.net/publication/396517456_Data-Augmented_Machine_Learning_for_Predicting_Biomass-Derived_Hard_Carbon_Anode_Performance_in_Sodium-Ion_Batteries" target="_blank" rel="noopener noreferrer">HC ML 2025</a> <a href="https://pubs.rsc.org/su/article/3/7/3133/913390/Machine-learning-prediction-of-the-reversible" target="_blank" rel="noopener noreferrer">Owusu 2025</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13212530/" target="_blank" rel="noopener noreferrer">Porous Carbon Review</a></span></div></li>
+          <li id="ref-18"><div><strong>LLMs for Porous Materials & Cao (2026) Supercapacitor LLM Dataset.</strong> <em>Digital Discovery</em> (2026), 5(4), 1470–1500; Cao, P. (2026), Mendeley Data V2 (9,962 raw → 284 non-null ML rows, DOI: 10.17632/pykvcgs22y.2). <span class="ref-links"><a href="https://pubs.rsc.org/dd/article/5/4/1470/1242361/Large-language-models-for-porous-materials-from" target="_blank" rel="noopener noreferrer">Digital Discovery</a> <a href="https://data.mendeley.com/datasets/pykvcgs22y" target="_blank" rel="noopener noreferrer">Mendeley Data</a></span></div></li>
+          <li id="ref-19"><div><strong>ChatExtract, Source-Tracked Extraction & Scientific PDF Parsing.</strong> Polak & Morgan (2024), <em>Nature Communications</em> 15:1569; multi-stage source tracking; Docling vs. MinerU/UniMERNet GPU benchmarks; MolGrapher & two-tier Pydantic validation. <span class="ref-links"><a href="https://www.researchgate.net/publication/378369717_Extracting_accurate_materials_data_from_research_papers_with_conversational_language_models_and_prompt_engineering" target="_blank" rel="noopener noreferrer">ChatExtract</a> <a href="https://arxiv.org/html/2510.05142v1" target="_blank" rel="noopener noreferrer">Source Track</a> <a href="https://www.codesota.com/ocr/docling-vs-mineru" target="_blank" rel="noopener noreferrer">Docling vs MinerU</a> <a href="https://www.spheron.network/blog/self-host-document-intelligence-docling-marker-mineru-rag-guide/" target="_blank" rel="noopener noreferrer">L40S Benchmark</a> <a href="https://huggingface.co/docling-project/MolGrapher" target="_blank" rel="noopener noreferrer">MolGrapher</a></span></div></li>
+          <li id="ref-20"><div><strong>Osterrieth, J. W. M., Rampersad, J., Madden, D., et al. (2022).</strong> How Reproducible are Surface Areas Calculated from the BET Equation? (60-lab round-robin & BETSI). <em>Advanced Materials</em>, 34(27), e2201502. <span class="ref-links"><a href="https://pubmed.ncbi.nlm.nih.gov/35603497/" target="_blank" rel="noopener noreferrer">PubMed</a> <a href="https://hal.science/hal-03453291v1/document" target="_blank" rel="noopener noreferrer">HAL Preprint</a> <a href="https://pubs.rsc.org/cs/article-pdf/doi/10.1039/d6cs00693k/14870815/d6cs00693k.pdf" target="_blank" rel="noopener noreferrer">BETSI Contraction</a></span></div></li>
+          <li id="ref-21"><div><strong>IUPAC 2015 Physisorption Report, AIF & <code>pyGAPS</code>.</strong> Thommes et al. (2015), <em>Pure Appl. Chem.</em> 87(9–10):1051–1069; Ar (87 K) & CO<sub>2</sub> (273 K) ultramicropore analysis (<em>ACS Nano</em> 2025); Evans et al. (2021) AIF; <code>pyGAPS</code> parser. <span class="ref-links"><a href="https://www.3p-instruments.com/wp-content/uploads/2017/04/2015-IUPAC-Technical-Report.pdf" target="_blank" rel="noopener noreferrer">IUPAC 2015 PDF</a> <a href="https://pubs.acs.org/ancac3/article/19/24/22201/3754635/Elucidation-of-the-Sodium-Ion-Storage-Behaviors-in" target="_blank" rel="noopener noreferrer">ACS Nano HC</a> <a href="https://www.researchgate.net/publication/350594172_A_Universal_Standard_Archive_File_for_Adsorption_Data" target="_blank" rel="noopener noreferrer">AIF Paper</a> <a href="https://pygaps.readthedocs.io/en/master/manual/parsing.html" target="_blank" rel="noopener noreferrer">pyGAPS</a></span></div></li>
+          <li id="ref-22"><div><strong>SAXS & Pycnometry for Hard-Carbon Closed Pores.</strong> Eren et al. (2025), <em>Energy Environ. Sci.</em> 18(16):7859–7868; He pycnometry (2.26 g/cm³ graphite baseline); butanol pycnometry; Saurel et al. SAXS outlook; Hou et al. Closed Pores Review. <span class="ref-links"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12138748/" target="_blank" rel="noopener noreferrer">Eren 2025</a> <a href="https://www.researchgate.net/publication/337224763_Regulating_Pore_Structure_of_Hierarchical_Porous_Waste_Cork-Derived_Hard_Carbon_Anode_for_Enhanced_Na_Storage_Performance" target="_blank" rel="noopener noreferrer">Cork HC Density</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12203633/" target="_blank" rel="noopener noreferrer">Butanol Pyc.</a> <a href="https://communities.springernature.com/posts/comprehensive-understanding-of-closed-pores-in-hard-carbon-anode-for-high-energy-sodium-ion-batteries" target="_blank" rel="noopener noreferrer">Closed Pores</a></span></div></li>
+          <li id="ref-23"><div><strong>Raman Physics of Disordered Carbon.</strong> Ferrari & Robertson (2000), <em>Phys. Rev. B</em> 61:14095; Cançado et al. (2006), <em>Appl. Phys. Lett.</em> 88:163106; G-band linewidth monotonic regime; Sadezky et al. (2005) 5-band fitting. <span class="ref-links"><a href="https://www-g.eng.cam.ac.uk/nms/publications/pdf/Ferrari_PRB2000b.pdf" target="_blank" rel="noopener noreferrer">Ferrari 2000</a> <a href="https://www.researchgate.net/publication/224403188_General_Equation_for_the_Determination_of_the_Crystallite_Size_La_of_Nanographite_by_Raman_Spectroscopy" target="_blank" rel="noopener noreferrer">Cançado 2006</a> <a href="https://arxiv.org/html/1511.06659v1" target="_blank" rel="noopener noreferrer">G-Linewidth</a> <a href="https://www.researchgate.net/publication/10621375_On_the_characterization_of_disordered_and_heterogeneous_carbonaceous_materials_by_Raman_spectroscopy" target="_blank" rel="noopener noreferrer">Sadezky 2005</a></span></div></li>
+          <li id="ref-24"><div><strong>Open-Source Raman Software & CWA 18133:2024 Harmonization.</strong> Georgiev et al. (2024), <code>RamanSPy</code>; Georgiev et al. (2025), <code>ramanchada2</code> (<em>J. Raman Spectrosc.</em>); Pavlou & Kourkoumelis (2025), <code>PyFasma</code>. <span class="ref-links"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11140669/" target="_blank" rel="noopener noreferrer">RamanSPy</a> <a href="https://digital.csic.es/bitstream/10261/429942/1/J%20Raman%20Spectroscopy%20-%202025%20-%20Georgiev%20-%20Open%20Source%20for%20Raman%20Spectroscopy%20Data%20Harmonization.pdf" target="_blank" rel="noopener noreferrer">ramanchada2</a> <a href="https://www.researchgate.net/publication/392545081_PyFasma_an_open-source_modular_Python_package_for_preprocessing_and_multivariate_analysis_of_Raman_spectroscopy_data" target="_blank" rel="noopener noreferrer">PyFasma</a></span></div></li>
+          <li id="ref-25"><div><strong>XPS Error Audits, Adventitious Carbon, <code>KherveFitting</code> & ML-XPS.</strong> Major et al. (2020), <em>J. Vac. Sci. Technol. A</em> 38(6):061204; Greczynski & Hultman (2022); Kerhervé <code>KherveFitting</code> (BSD-3); Zarrouk et al. (2024), <em>JACS</em> 146(21):14645–14659; Golze et al. ML-XPS Server. <span class="ref-links"><a href="https://www.researchgate.net/publication/346074871_An_Assessment_of_the_Frequency_and_Nature_of_Erroneous_X-ray_Photoelectron_Spectroscopy_XPS_Analyses_in_the_Scientific_Literature" target="_blank" rel="noopener noreferrer">Major 2020</a> <a href="https://www.osti.gov/pages/biblio/2279097" target="_blank" rel="noopener noreferrer">Greczynski 2022</a> <a href="https://khervetools.com/khervefitting/" target="_blank" rel="noopener noreferrer">KherveFitting</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11140750/" target="_blank" rel="noopener noreferrer">Zarrouk JACS</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9330771/" target="_blank" rel="noopener noreferrer">ML-XPS</a></span></div></li>
+          <li id="ref-26"><div><strong>Turbostratic WAXS/XRD & Porous Carbon Microscopy.</strong> <code>OctCarb</code> (Ruland–Smarsly refinement); <code>CARBONXS</code>; <code>easyXRD</code>/GSAS-II; <code>HRTEMFringeMapping</code>; polyline DBSCAN fringe clustering (<em>Appl. Sci.</em> 2026); Gostick et al. (2019), <code>PoreSpy</code>, <em>JOSS</em> 4(37):1296. <span class="ref-links"><a href="https://www.researchgate.net/publication/366195235_OctCarb-A_GNU_Octave_Script_for_the_Analysis_and_Evaluation_of_Wide-Angle_Scattering_Data_of_Non-Graphitic_Carbons" target="_blank" rel="noopener noreferrer">OctCarb</a> <a href="https://www.researchgate.net/publication/259994481_Interpretation_of_X-ray_diffraction_patterns_of_nuclear_graphite" target="_blank" rel="noopener noreferrer">CARBONXS</a> <a href="https://github.com/ucam-ceb-como/HRTEMFringeMapping/blob/master/GUIDE.md" target="_blank" rel="noopener noreferrer">HRTEMFringe</a> <a href="https://www.mdpi.com/2076-3417/16/14/7075" target="_blank" rel="noopener noreferrer">DBSCAN Fringes</a> <a href="https://joss.theoj.org/papers/10.21105/joss.01296.pdf" target="_blank" rel="noopener noreferrer">PoreSpy</a></span></div></li>
+          <li id="ref-27"><div><strong>Specialized Carbon MLIPs: GAP-20/20U, ACE & NEP/GPUMD.</strong> Qamar et al. (2023), <em>JCTC</em> 19(15); C-GAP-20U (6,088 structures); Fan et al. (2025), NEP/GPUMD & NEP89; Oct 2026 Atomistic Carbon Modeling Review. <span class="ref-links"><a href="https://www.researchgate.net/publication/371787543_Atomic_Cluster_Expansion_for_Quantum-Accurate_Large-Scale_Simulations_of_Carbon" target="_blank" rel="noopener noreferrer">ACE JCTC</a> <a href="https://jla-gardner.github.io/load-atoms/datasets/C-GAP-20U.html" target="_blank" rel="noopener noreferrer">C-GAP-20U</a> <a href="https://pubs.aip.org/aip/cpr/article/6/1/011310/3340020/Advances-in-modeling-complex-materials-The-rise-of" target="_blank" rel="noopener noreferrer">NEP CPR</a> <a href="https://arxiv.org/html/2504.21286v1" target="_blank" rel="noopener noreferrer">NEP89</a> <a href="https://files.sciengine.com/pdfs/2097-1605/F7173EBA29DA42F1AC73AB1019E97874-1790239931029.pdf" target="_blank" rel="noopener noreferrer">Carbon Review</a></span></div></li>
+          <li id="ref-28"><div><strong>Hart, J., Brookes, S. G. H., Thiemann, F. L., & Schran, C. (2026).</strong> Challenging Atomistic Foundation Models on Disordered Carbons. <em>NeurIPS 2026 Sim2Science Workshop</em>; MACE multi-head replay & frozen-layer transfer learning. <span class="ref-links"><a href="https://openreview.net/pdf/94e39e60c72627688a599c80a3f2b17789d8ea72.pdf" target="_blank" rel="noopener noreferrer">OpenReview PDF</a> <a href="https://arxiv.org/html/2401.00096v3" target="_blank" rel="noopener noreferrer">MACE-MP-0</a> <a href="https://arxiv.org/html/2510.25380v1" target="_blank" rel="noopener noreferrer">MACE-MH-1</a> <a href="https://arxiv.org/html/2610.23776v1" target="_blank" rel="noopener noreferrer">Frozen-Layer TL</a></span></div></li>
+          <li id="ref-29"><div><strong>Mclean, H., Emery, A. D., Walton, T. T., Taylor, N. T., & Hepplestone, S. P. (2026).</strong> Atomistic Structure Generation and Neural-Network Screening of Hard Carbons (13,096 structures, RAFFLE + MACE), arXiv:2608.17716; Bousige et al. alternating MD-HRMC. <span class="ref-links"><a href="https://arxiv.org/abs/2608.17716" target="_blank" rel="noopener noreferrer">arXiv:2608.17716</a> <a href="https://www.researchgate.net/figure/Flow-chart-of-the-simulated-annealing-technique-for-HRMC-and-MD-HRMC-simulations-MD-HRMC_fig5_273868526" target="_blank" rel="noopener noreferrer">MD-HRMC</a></span></div></li>
+          <li id="ref-30"><div><strong>Multiscale Structural Descriptors & Chemiscope 1.0 (2026).</strong> Minamitani et al. (2023), Persistent Homology, <em>J. Chem. Phys.</em> 159:084101; SOAP; PoreBlazer v4.0 & Zeo++; steric voxel grids; Chorna, Fraux, & Ceriotti (2026), <em>JOSS</em> 11(122):10380. <span class="ref-links"><a href="https://pubs.aip.org/aip/jcp/article/159/8/084101/2907622/Persistent-homology-based-descriptor-for-machine" target="_blank" rel="noopener noreferrer">PH JCP</a> <a href="https://pubs.acs.org/cmatex/article/30/21/7446/684851/Reactivity-of-Amorphous-Carbon-Surfaces" target="_blank" rel="noopener noreferrer">SOAP</a> <a href="https://pubs.acs.org/cmatex/article/32/23/9849/1291128/Materials-Informatics-with-PoreBlazer-v4-0-and-the" target="_blank" rel="noopener noreferrer">PoreBlazer</a> <a href="https://www.oaepublish.com/articles/aiagent.2026.35" target="_blank" rel="noopener noreferrer">Voxel Grids</a> <a href="https://chemiscope.org/" target="_blank" rel="noopener noreferrer">Chemiscope 1.0</a></span></div></li>
+          <li id="ref-31"><div><strong>Open-Source Electrochemistry Stack & Battery Data Format (BDF).</strong> <code>yadg</code>; Wind et al. (2024), <code>cellpy</code>, <em>JOSS</em> 9(97):6236; Murbach et al. (2020), <code>impedance.py</code>; <code>ionworks-data</code>; BDF; RedoX Battery Hub; <code>PyBaMM</code> / <code>PyBOP</code> / <code>PyBEP</code>. <span class="ref-links"><a href="https://github.com/dgbowl/yadg" target="_blank" rel="noopener noreferrer">yadg</a> <a href="https://github.com/jepegit/cellpy" target="_blank" rel="noopener noreferrer">cellpy</a> <a href="https://joss.theoj.org/papers/10.21105/joss.02349.pdf" target="_blank" rel="noopener noreferrer">impedance.py</a> <a href="https://github.com/battery-data-alliance/battery-data-format" target="_blank" rel="noopener noreferrer">BDF</a> <a href="https://arxiv.org/html/2612.22685v1" target="_blank" rel="noopener noreferrer">RedoX Hub</a> <a href="https://pybamm.org/" target="_blank" rel="noopener noreferrer">PyBaMM</a></span></div></li>
+          <li id="ref-32"><div><strong>Hard Carbon Sodium-Ion Mechanisms & Half-Cell Pitfalls.</strong> SSA–Closed Pore–Defect trade-off; Revised Half-Cell Test (RHT); three-electrode Na-metal decoupling; ester vs. ether half-cell kinetics; solvation-first reporting checklist. <span class="ref-links"><a href="https://pdfs.semanticscholar.org/3b06/bf9e0fc84e1f9db19e6e1b8875ec00a94f2b.pdf" target="_blank" rel="noopener noreferrer">SSA–ICE Trade-Off</a> <a href="https://www.researchgate.net/publication/336568809_High-performance_sodium-ion_batteries_with_a_hard_carbon_anode_transition_from_the_half-cell_to_full-cell_perspective" target="_blank" rel="noopener noreferrer">RHT Protocol</a> <a href="https://pubs.rsc.org/eb/article-pdf/doi/10.1039/D5EB00227C/14985920/d5eb00227c.pdf" target="_blank" rel="noopener noreferrer">3E Na-HC</a> <a href="https://pubs.rsc.org/nh/article/11/10/2478/1296701/Beyond-the-lithium-template-a-solvation-first" target="_blank" rel="noopener noreferrer">Evidence Checklist</a></span></div></li>
+          <li id="ref-33"><div><strong>Supercapacitor Reporting Guidelines & 14-Lab Interlaboratory Audit.</strong> Mathis, Gogotsi, Simon et al. (2019), <em>Adv. Energy Mater.</em> 9(39):1902007; Gittins, Forse et al. (2023), <em>J. Power Sources</em> 585:233637; N,O-doped porous carbon ML. <span class="ref-links"><a href="https://hal.science/hal-02519795" target="_blank" rel="noopener noreferrer">Mathis 2019</a> <a href="https://www.osti.gov/servlets/purl/1767517" target="_blank" rel="noopener noreferrer">OSTI PDF</a> <a href="https://www.researchgate.net/publication/375172944_Interlaboratory_study_assessing_the_analysis_of_supercapacitor_electrochemistry_data" target="_blank" rel="noopener noreferrer">Gittins 2023</a></span></div></li>
+          <li id="ref-34"><div><strong>Carbon & M–N–C Electrocatalysis, Pt Counter-Electrode Pitfall & Catalyst Databases.</strong> M–N–C active-site coordination; ZIF-derived ORR; acidic Pt dissolution; DTU FastCat HDF5 dataset (Fisker-Bødker, 2025); Catalysis-Hub & Open Catalyst (OC20/22/25). <span class="ref-links"><a href="https://pubs.acs.org/aelccp/article/10/12/6005/3745963/From-Atomic-Motif-to-Realistic-Single-Atom" target="_blank" rel="noopener noreferrer">M–N–C</a> <a href="https://www.researchgate.net/publication/343463495_Reliable_Counter_Electrodes_for_the_Hydrogen_Evolution_Reaction_in_Acidic_Media" target="_blank" rel="noopener noreferrer">Pt Dissolution</a> <a href="https://data.dtu.dk/articles/dataset/Multimetallic_OER_Catalyst_Discovery_Dataset_from_Autonomous_Robotic_Synthesis_and_Electrochemical_Characterization/28494185" target="_blank" rel="noopener noreferrer">DTU FastCat</a> <a href="https://www.catalysis-hub.org/" target="_blank" rel="noopener noreferrer">Catalysis-Hub</a> <a href="https://www.emergentmind.com/topics/open-catalyst-project-oc20-and-oc22" target="_blank" rel="noopener noreferrer">OC20/22</a></span></div></li>
+          <li id="ref-35"><div><strong>TabPFN & Multimodal Materials Learning.</strong> Hollmann et al. (2025), <em>Nature</em> 637:319–326; CP-MDA-exact missing-value conformal fix; Yuan et al. biomass CO<sub>2</sub> ML; SpectraNet (241,194 spectra); MatterChat (<em>Nat. Mach. Intell.</em> 2026); MOSAIC (NeurIPS 2026). <span class="ref-links"><a href="https://pubmed.ncbi.nlm.nih.gov/39780007/" target="_blank" rel="noopener noreferrer">TabPFN Nature</a> <a href="https://openreview.net/forum?id=TnZcC7GXI5" target="_blank" rel="noopener noreferrer">CP-MDA</a> <a href="https://arxiv.org/html/2612.17756v1" target="_blank" rel="noopener noreferrer">SpectraNet</a> <a href="https://escholarship.org/content/qt4bg0z2rq/qt4bg0z2rq.pdf?v=lg" target="_blank" rel="noopener noreferrer">MatterChat</a> <a href="https://www.lila.ai/news/seeing-molecules-from-any-direction" target="_blank" rel="noopener noreferrer">MOSAIC</a></span></div></li>
+          <li id="ref-36"><div><strong>Leakage-Free Cross-Validation & Empirical Audits.</strong> Schindler et al., <code>MatFold</code> (LOCO-CV); PFAS carbon Leave-One-Compound-Out re-evaluation; Biochar Group K-Fold R²=0.36 audit; hierarchical kinetics CV & batch-only confounding checks. <span class="ref-links"><a href="https://www.researchgate.net/publication/386574712_MatFold_systematic_insights_into_materials_discovery_models'_performance_through_standardized_cross-validation_protocols" target="_blank" rel="noopener noreferrer">MatFold</a> <a href="https://chemrxiv.org/doi/pdf/10.26434/chemrxiv.15012872" target="_blank" rel="noopener noreferrer">PFAS LOCO</a> <a href="https://www.researchgate.net/publication/393801308_Understanding_the_effect_of_biochar_characteristics_on_anaerobic_digestion_with_focus_in_food_processing_industry" target="_blank" rel="noopener noreferrer">Biochar CV</a> <a href="https://www.mdpi.com/2073-4441/18/7/857" target="_blank" rel="noopener noreferrer">Hierarchical CV</a></span></div></li>
+          <li id="ref-37"><div><strong>Conformal Uncertainty Quantification & Latent Safety Maps.</strong> Porous-material latent geometry & OOD safety maps (PMC13503088); distribution-free coverage & ACD; Stanton et al., Conformal BayesOpt; <code>MAPIE</code> & <code>BoFire</code> ecosystem. <span class="ref-links"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13503088/" target="_blank" rel="noopener noreferrer">Safety Maps</a> <a href="https://arxiv.org/html/2509.13717v1" target="_blank" rel="noopener noreferrer">Conformal ACD</a> <a href="https://proceedings.mlr.press/v206/stanton23a/stanton23a.pdf" target="_blank" rel="noopener noreferrer">Conformal BO</a> <a href="https://docs.engin.bio/en/latest/ecosystem.html" target="_blank" rel="noopener noreferrer">MAPIE/BoFire</a></span></div></li>
+          <li id="ref-38"><div><strong>Bayesian Optimization & Multi-Fidelity BO Best Practices.</strong> Merck KGaA <code>BayBE</code>; EGBO & <code>qNEHVI-BO</code> (<em>npj Comput. Mater.</em> 2024); Sabanza-Gil, Schwaller, & Roch (2025), <em>Nature Computational Science</em> 5(7):572–581. <span class="ref-links"><a href="https://www.researchgate.net/publication/391486548_BayBE_a_Bayesian_Back_End_for_experimental_planning_in_the_low-to-no-data_regime" target="_blank" rel="noopener noreferrer">BayBE</a> <a href="https://www.researchgate.net/publication/380554332_Evolution-guided_Bayesian_optimization_for_constrained_multi-objective_optimization_in_self-driving_labs" target="_blank" rel="noopener noreferrer">EGBO/qNEHVI</a> <a href="https://pubmed.ncbi.nlm.nih.gov/40702272/" target="_blank" rel="noopener noreferrer">MFBO Nat. Comp. Sci.</a> <a href="https://arxiv.org/html/2410.00544v3" target="_blank" rel="noopener noreferrer">MFBO arXiv</a></span></div></li>
+          <li id="ref-39"><div><strong>Self-Driving Lab Brokering: FINALES & ARES OS 2.0.</strong> Vogler et al. (2023), <em>Matter</em> 6:2647; FINALES 2 & human-in-the-loop tenant orchestration; Sloan, Maruyama et al. (2026), ARES OS 2.0, <em>JOSS</em> 11(127):10461. <span class="ref-links"><a href="https://www.researchgate.net/publication/363333047_Brokering_between_tenants_for_an_international_materials_acceleration_platform" target="_blank" rel="noopener noreferrer">FINALES Matter</a> <a href="https://arxiv.org/html/2605.00909v1" target="_blank" rel="noopener noreferrer">HITL FINALES</a> <a href="https://joss.theoj.org/papers/10.21105/joss.10461.pdf" target="_blank" rel="noopener noreferrer">ARES OS 2.0</a></span></div></li>
+          <li id="ref-40"><div><strong>Multi-Tenant Governance, 21 CFR Part 11, Battery Data Genome & Confidential Computing.</strong> RBAC vs. ABAC query benchmark; ALCOA+ audit trails; Ward et al. (2022), <em>Joule</em> 6:2253–2271; IDC / Confidential Computing Consortium Survey (2025) & TEE vs. FL/SMPC/FHE. <span class="ref-links"><a href="https://medium.com/@reliabledataengineering/rbac-vs-abac-for-data-platforms-what-actually-works-6386a8081144" target="_blank" rel="noopener noreferrer">RBAC/ABAC</a> <a href="https://intuitionlabs.ai/articles/21-cfr-part-11-it-compliance-guide" target="_blank" rel="noopener noreferrer">Part 11</a> <a href="https://growsverige.se/wp-content/uploads/2022/10/PIIS2542435122004093.pdf" target="_blank" rel="noopener noreferrer">BDG Joule</a> <a href="https://confidentialcomputing.io/wp-content/uploads/sites/10/2025/11/US53866125.pdf" target="_blank" rel="noopener noreferrer">CCC/IDC 2025</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13144413/" target="_blank" rel="noopener noreferrer">FL vs TEE</a></span></div></li>
+          <li id="ref-41"><div><strong>Regulation (EU) 2023/1542 (EU Battery Passport) & Biochar LCA.</strong> Mandatory Feb 18, 2027 digital battery passport, primary-data carbon footprint, and natural-graphite due diligence; Biochar ML & LCA (<em>Biochar X</em>, 2025). <span class="ref-links"><a href="https://unece.org/sites/default/files/2024-10/4_EU_Rev.1.pdf" target="_blank" rel="noopener noreferrer">UNECE EU 2023/1542</a> <a href="https://passporteu.org/guides/battery-regulation" target="_blank" rel="noopener noreferrer">PassportEU</a> <a href="https://passportcraft.com/insights/eu-battery-passport-guide" target="_blank" rel="noopener noreferrer">PassportCraft</a> <a href="https://www.battery.mba/resources/eu-battery-regulation" target="_blank" rel="noopener noreferrer">Battery.MBA</a> <a href="https://www.maxapress.com/article/doi/10.48130/bchax-0025-0003?viewType=HTML" target="_blank" rel="noopener noreferrer">Biochar X LCA</a></span></div></li>
+        </ol>
+      </section>
+
+      <footer class="site-footer">
+        <span>Carbon Materials Informatics Platform Blueprint · Static GitHub Pages Edition</span>
+        <span>Standalone SVG Illustrations, Interactive Charts, KaTeX & 41 Verified References · MIT License</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Citation Hover Popover -->
+  <div class="cite-popover" id="citePopover" role="tooltip"></div>
+
+  <!-- Lightbox Modal for Full-Resolution Vector Illustrations -->
+  <div class="lightbox" id="svgLightbox" role="dialog" aria-modal="true" aria-label="Expanded vector illustration">
+    <button class="lightbox-close" id="lightboxClose" type="button">Close ✕</button>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="" />
+    </div>
+  </div>
+
+  <!-- KaTeX (CDN) & Site Controller -->
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
