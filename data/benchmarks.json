@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "title": "Carbon Materials Informatics Benchmark Datasets",
+    "version": "1.0.0",
+    "updated": "2026-12-22"
+  },
+  "bet_spread": [
+    {
+      "method": "Manual (60 Expert Labs)",
+      "min_m2g": 1757,
+      "max_m2g": 9341,
+      "span_m2g": 7584,
+      "note": "5.3x max/min spread across 60 expert labs despite 90% reporting Rouquerol criteria."
+    },
+    {
+      "method": "Automated BETSI",
+      "min_m2g": null,
+      "max_m2g": null,
+      "span_m2g": 235,
+      "note": "32.3x narrower spread by enforcing extended Rouquerol knee criteria on raw isotherms."
+    }
+  ],
+  "raman_scaling": [
+    { "wavelength_nm": 488, "energy_eV": 2.54, "id_ig_multiplier": 0.71, "d_shift_cm1": 10.5 },
+    { "wavelength_nm": 514.5, "energy_eV": 2.41, "id_ig_multiplier": 0.87, "d_shift_cm1": 4.0 },
+    { "wavelength_nm": 532, "energy_eV": 2.33, "id_ig_multiplier": 1.00, "d_shift_cm1": 0.0 },
+    { "wavelength_nm": 633, "energy_eV": 1.96, "id_ig_multiplier": 2.00, "d_shift_cm1": -18.6 },
+    { "wavelength_nm": 785, "energy_eV": 1.58, "id_ig_multiplier": 4.74, "d_shift_cm1": -37.6 }
+  ],
+  "supercap_interlab": [
+    { "dataset": "File 1 (YP-50F, GCD)", "single_electrode_Fg": 108.0, "full_cell_Fg": 26.9, "ratio": 4.01 },
+    { "dataset": "File 2 (Cu-HHTP, GCD)", "single_electrode_Fg": 39.8, "full_cell_Fg": 10.5, "ratio": 3.79 },
+    { "dataset": "File 3 (YP-80F, CV)", "single_electrode_Fg": 104.9, "full_cell_Fg": 26.0, "ratio": 4.03 },
+    { "dataset": "File 4 (Cu-HHTP, CV)", "single_electrode_Fg": 44.7, "full_cell_Fg": 10.8, "ratio": 4.14 }
+  ],
+  "mlip_dft_benchmarks": [
+    { "model": "ORB-v3-consv-inf-OMAT", "score": 0.764, "sp2_E": 31, "sp3_E": 87, "amor_E": 17, "go_E": 62, "cluster_E": 364, "sp2_F": 190, "sp3_F": 162, "amor_F": 249, "go_F": 189, "cluster_F": 452, "sp2_Frel": 11, "sp3_Frel": 15, "amor_Frel": 15, "go_Frel": 14, "cluster_Frel": 18 },
+    { "model": "MACE-MH-1-OMAT", "score": 0.756, "sp2_E": 35, "sp3_E": 122, "amor_E": 22, "go_E": 46, "cluster_E": 475, "sp2_F": 231, "sp3_F": 161, "amor_F": 280, "go_F": 172, "cluster_F": 477, "sp2_Frel": 13, "sp3_Frel": 15, "amor_Frel": 17, "go_Frel": 13, "cluster_Frel": 19 },
+    { "model": "MatterSim-5M", "score": 0.705, "sp2_E": 28, "sp3_E": 109, "amor_E": 24, "go_E": 59, "cluster_E": 580, "sp2_F": 241, "sp3_F": 136, "amor_F": 342, "go_F": 348, "cluster_F": 552, "sp2_Frel": 13, "sp3_Frel": 13, "amor_Frel": 21, "go_Frel": 27, "cluster_Frel": 22 },
+    { "model": "MACE-MP-0b3", "score": 0.650, "sp2_E": 87, "sp3_E": 117, "amor_E": 139, "go_E": 26, "cluster_E": 294, "sp2_F": 493, "sp3_F": 304, "amor_F": 565, "go_F": 428, "cluster_F": 809, "sp2_Frel": 27, "sp3_Frel": 29, "amor_Frel": 34, "go_Frel": 33, "cluster_Frel": 32 },
+    { "model": "MACE-OMAT-0", "score": 0.648, "sp2_E": 139, "sp3_E": 102, "amor_E": 54, "go_E": 34, "cluster_E": 233, "sp2_F": 1191, "sp3_F": 259, "amor_F": 414, "go_F": 336, "cluster_F": 645, "sp2_Frel": 66, "sp3_Frel": 24, "amor_Frel": 25, "go_Frel": 26, "cluster_Frel": 25 },
+    { "model": "UMA-S-1.1-OMAT", "score": 0.520, "sp2_E": 64, "sp3_E": 827, "amor_E": 12, "go_E": 215, "cluster_E": 3015, "sp2_F": 156, "sp3_F": 440, "amor_F": 168, "go_F": 127, "cluster_F": 10187, "sp2_Frel": 9, "sp3_Frel": 41, "amor_Frel": 10, "go_Frel": 10, "cluster_Frel": 401 }
+  ],
+  "mlip_md_stability": [
+    { "model": "MACE-MH-1-OMAT", "score": 0.756, "completed": 35, "total": 35, "pct": 100.0, "note": "Completed all densities 0.5-3.5 g/cm3" },
+    { "model": "ORB-v3-consv-inf-OMAT", "score": 0.764, "completed": 33, "total": 35, "pct": 94.3, "note": "1 failure at 0.5 g/cm3, 1 at 1.5 g/cm3" },
+    { "model": "MACE-MP-0b3", "score": 0.650, "completed": 25, "total": 35, "pct": 71.4, "note": "0/5 completed at 3.0 and 3.5 g/cm3 (sp3-rich)" },
+    { "model": "MACE-OMAT-0", "score": 0.648, "completed": 18, "total": 35, "pct": 51.4, "note": "2 failures at 1.5 g/cm3; 0/5 at 2.5-3.5 g/cm3" }
+  ],
+  "hard_carbon_pycnometry": [
+    { "rho_He_gcm3": 2.10, "v_closed_cm3g": 0.034, "q_na_mAhg": 38.0 },
+    { "rho_He_gcm3": 1.90, "v_closed_cm3g": 0.084, "q_na_mAhg": 94.6 },
+    { "rho_He_gcm3": 1.70, "v_closed_cm3g": 0.146, "q_na_mAhg": 164.5 },
+    { "rho_He_gcm3": 1.50, "v_closed_cm3g": 0.224, "q_na_mAhg": 253.0 },
+    { "rho_He_gcm3": 1.40, "v_closed_cm3g": 0.272, "q_na_mAhg": 306.7 }
+  ]
+}
