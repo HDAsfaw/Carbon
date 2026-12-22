@@ -1,4 +1,4 @@
-# Carbon Materials Informatics Platform — Architectural Blueprint
+# Carbon Materials Informatics Platform
 
 Static GitHub Pages website presenting an end-to-end architectural blueprint for a **Carbon Materials Informatics Platform** spanning **synthesis, characterization, multiscale structure, electrochemistry, atomistic digital twins, and closed-loop autonomous discovery**.
 
